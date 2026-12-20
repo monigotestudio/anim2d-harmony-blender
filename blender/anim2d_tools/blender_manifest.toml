@@ -1,0 +1,17 @@
+schema_version = "1.0.0"
+
+id = "anim2d_tools"
+version = "0.6.0"
+name = "2D Animation Tools"
+tagline = "Traditional 2D animation helpers for Grease Pencil"
+maintainer = "Monigotes Estudio 2.0 <info@monigotestudio.com>"
+type = "add-on"
+
+# Developed and tested against Blender 5.3 (Grease Pencil v3 API).
+blender_version_min = "5.0.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+tags = ["Animation"]

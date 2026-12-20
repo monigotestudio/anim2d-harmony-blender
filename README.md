@@ -1,0 +1,129 @@
+# Anim2D: Harmony → Blender (Grease Pencil)
+
+*[Versión en español: LEEME.md](LEEME.md)*
+
+Export drawing layers from **Toon Boom Harmony** as SVG and bring them into **Blender** as Grease Pencil objects, in a ready-to-use 2D setup, at the same scale and position as in Harmony.
+
+One button inside Harmony: pick the layer in a dialog and the script creates the vector Composite and the SVG Write node, renders the `frames` folder and opens Blender with everything imported.
+
+<!-- Add a GIF or short video here: it is the single most useful thing on this page. -->
+
+Tested on: Harmony Premium 25.2 (macOS) and Blender 5.3.
+**The Windows installer has not been tested yet.** If you try it, please report back in an issue.
+
+License: **GPL-3.0-or-later** (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)).
+
+---
+
+## Features
+
+- **Harmony → Blender in one click**: dialog to choose a layer, the current Node View selection or all drawing layers; renders and opens Blender.
+- **Correct scale and framing**: each SVG is the full camera frame, so drawings land in place with no pivot marks.
+- **One Grease Pencil object per layer**, one drawing per exposure change (holds are kept as a single drawing), Harmony's resolution and fps, a front orthographic camera fitted to the frame.
+- **Experimental: rebuild a `.blend` from the `.xstage`** — reads the real exposure sheet, peg and camera motion, stacking order and audio.
+- **Optional Blender extension "2D Animation Tools"**: Harmony-style onion skin, timing tools (insert/remove time, copy/blank drawing to next frame), Shift & Trace, flip canvas, light table, 2D scene setup.
+
+## Contents
+
+```
+anim2d-harmony-blender/
+├── README.md / LEEME.md      documentation (English / Spanish)
+├── LICENSE, NOTICE.md        GPL-3.0 license and third-party credits
+├── CHANGELOG.md
+├── install_mac.command       macOS installer
+├── install_windows.ps1       Windows installer (untested)
+├── harmony/
+│   ├── Anim2D_ExportSetup.js     main button: dialog + nodes + render + open Blender
+│   ├── Anim2D_ExportDrawings.js  (experimental) every drawing as SVG, to rebuild the .blend
+│   ├── Anim2D_OpenInBlender.js   only opens Blender with an already rendered frames folder
+│   ├── Anim2D_ExportRemove.js    removes the A2D_ nodes and elements
+│   ├── buttonlist.xml            registers the 4 buttons
+│   └── script-icons/*.png
+├── blender/
+│   ├── harmony_gp_import.py      Blender add-on (frames folder and .xstage import, single file)
+│   ├── harmony_xstage.py         .xstage reader (already inside the add-on; for command-line use)
+│   ├── harmony_scene_to_blend.py .blend builder (already inside the add-on; for command-line use)
+│   └── anim2d_tools/             (optional) "2D Animation Tools" extension source
+└── tools/build_extension.sh  builds anim2d_tools-<version>.zip
+```
+
+## Requirements
+
+- Toon Boom Harmony Premium 25 (QtScript/ES5; may work on 24, untested).
+- Blender **5.0 or later** (uses the native SVG → Grease Pencil importer, `wm.grease_pencil_import_svg`).
+- The Harmony scene must be in a folder where Harmony can create subfolders (see *Known issues*).
+
+## Install
+
+### macOS
+1. Unzip.
+2. Double-click `install_mac.command` (if macOS blocks it: right-click → Open).
+3. The installer finds Harmony's scripts folder and the Harmony and Blender apps, copies the scripts, icons and importer, writes the paths into the scripts and adds the 4 buttons to `buttonlist.xml` without touching your existing ones.
+4. Restart Harmony.
+
+### Windows (untested)
+Right-click `install_windows.ps1` → *Run with PowerShell*. If PowerShell blocks it: `Set-ExecutionPolicy -Scope Process Bypass`, then run it again.
+
+### Manual
+1. Copy into Harmony's scripts folder (`…/Toon Boom Harmony Premium/2500-scripts/`): the 4 `.js` files from `harmony/`, `buttonlist.xml` (or add its 4 lines to yours), the `script-icons/` folder and `blender/harmony_gp_import.py`.
+2. In `Anim2D_ExportSetup.js` and `Anim2D_OpenInBlender.js` replace:
+   - `__HARMONY_BIN__` → Harmony executable
+     (macOS: `/Applications/Toon Boom Harmony 25.2 Premium/Harmony 25.2 Premium.app/Contents/MacOS/Harmony Premium`);
+   - `__BLENDER_BIN__` → Blender executable
+     (macOS: `/Applications/Blender.app/Contents/MacOS/Blender`; Windows: `C:/Program Files/Blender Foundation/Blender 5.0/blender.exe`);
+   - `__IMPORTER__` → full path of the copied `harmony_gp_import.py`.
+   On Windows use forward slashes `/`.
+3. Restart Harmony.
+
+Show the buttons: *Windows → Toolbars →* enable the scripting toolbar.
+
+### Optional: importer inside Blender
+*Edit → Preferences → Add-ons → Install from Disk…* → `blender/harmony_gp_import.py`. It adds *File → Import → Harmony SVG frames (folder)* and *Harmony scene (.xstage)*.
+
+The **2D Animation Tools** extension is separate: download `anim2d_tools-<version>.zip` from *Releases* (or build it with `tools/build_extension.sh`) and install it from *Preferences → Get Extensions → Install from Disk*. Its own documentation is in [`blender/anim2d_tools/README.md`](blender/anim2d_tools/README.md).
+
+## Usage
+
+1. In Harmony, open and **save** your scene.
+2. Click the cube button (**Anim2D_ExportSetup**).
+3. Choose the layer, whether to render the SVGs and whether to open Blender, then click *Export*.
+4. The script creates `A2D_Comp_<layer>` and `A2D_Write_<layer>` (`frames/final-<layer>-0001.svg`, …), saves the scene, renders with `Harmony -batch`, writes `anim2d_scene.json` (resolution and fps) and opens Blender.
+5. In Blender, the `Harmony` collection holds one Grease Pencil object per layer, with the camera view active.
+
+- **Remove the setup**: **Anim2D_ExportRemove** deletes the `A2D_` nodes. Exporting again rebuilds them.
+- **Only open Blender** (already rendered): **Anim2D_OpenInBlender**.
+
+### Rebuild a .blend from the .xstage (experimental)
+1. In Harmony, save and click **Anim2D_ExportDrawings**: writes every drawing as SVG in model coordinates to `<scene>/anim2d_drawings/<element>/<drawing>.svg`, plus `calib.txt`.
+2. In Blender: *File → Import → Harmony scene (.xstage)*.
+
+Command line:
+```
+blender -b --python harmony_scene_to_blend.py -- "/path/scene.xstage" "/path/anim2d_drawings" out.blend [--disabled]
+```
+
+Known limits of this path: the camera's lateral/vertical motion is still offset (size and zoom match); bitmap drawings come out empty; Bézier/velocity curves are interpolated linearly; skew, 3D rotation and effects are ignored; variable line width is averaged. See LEEME.md §4b for details.
+
+## Known issues
+
+- *"Cannot create the folder for element…" when saving*: Harmony cannot write inside the scene folder (seen with scenes in Downloads). Move the scene elsewhere.
+- *No new SVGs in `frames`*: check *Windows → Message Log* for `[Anim2D]` lines and that `harmonyBin` points to the right executable.
+- *Your old Write node also renders*: `-batch` renders every enabled Write node. Disable the ones you don't want.
+- The script **saves the scene** before rendering.
+- Layers inside groups are listed as `Group/Layer`, but new nodes are created at the root; complex groups untested.
+
+## Uninstall
+1. In Harmony, click **Anim2D_ExportRemove** in every scene you exported.
+2. Delete from the scripts folder: `Anim2D_*.js`, `harmony_gp_import.py`, `harmony_xstage.py`, `harmony_scene_to_blend.py`, `script-icons/Anim2D_*.png` and the `Anim2D_` lines in `buttonlist.xml`.
+
+## Contributing
+Bug reports and test results are very welcome, especially for the **Windows installer**, other Harmony/Blender versions, and `calib.txt` files from your scenes (to fix the camera offset). Please use the bug report template and include your OS, versions and the `[Anim2D]` lines from Harmony's Message Log.
+
+## Author
+Made by **Monigotes Estudio 2.0** — [info@monigotestudio.com](mailto:info@monigotestudio.com).
+For studio pipeline integration or custom tools, get in touch.
+
+## License
+GPL-3.0-or-later. You may use, modify and redistribute it, including in commercial work; modified versions you distribute must stay GPL and ship their source. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+
+Not affiliated with Toon Boom Animation or the Blender Foundation. "Toon Boom" and "Harmony" are trademarks of Toon Boom Animation Inc.; "Blender" is a trademark of the Blender Foundation.

@@ -1,0 +1,7 @@
+<!DOCTYPE Scripts>
+<Scripts>
+ <Script function="Anim2D_ExportSetup" icon="Anim2D_ExportSetup" file="Anim2D_ExportSetup.js"/>
+ <Script function="Anim2D_ExportDrawings" icon="Anim2D_ExportDrawings" file="Anim2D_ExportDrawings.js"/>
+ <Script function="Anim2D_OpenInBlender" icon="Anim2D_OpenInBlender" file="Anim2D_OpenInBlender.js"/>
+ <Script function="Anim2D_ExportRemove" icon="Anim2D_ExportRemove" file="Anim2D_ExportRemove.js"/>
+</Scripts>
