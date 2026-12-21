@@ -78,6 +78,10 @@ class ANIM2D_PT_flipping(_Panel, bpy.types.Panel):
         row.prop(s, "show_breakdown", text="B", toggle=True)
         row.prop(s, "show_inbetween", text="I", toggle=True)
         row.prop(s, "all_layers", text="Layers", toggle=True)
+        st = getattr(context.scene, "shift_trace", None)
+        if st is not None:
+            layout.prop(st, "enabled", toggle=True, icon="ONIONSKIN_ON",
+                        text="Shift & Trace: ON (Ctrl+Alt+T)" if st.enabled else "Shift & Trace: OFF (Ctrl+Alt+T)")
         row = layout.row(align=True)
         row.operator("anim2d.flip_step", text="", icon="REW").mode = "FIRST"
         row.operator("anim2d.flip_step", text="Prev", icon="TRIA_LEFT").mode = "PREV"
@@ -513,6 +517,7 @@ _SHORTCUTS = (
     ("anim2d.remove_time", "DOWN_ARROW", _CA, {}),
     ("anim2d.flip_canvas", "F", _CA, {}),
     ("anim2d.quick_edit", "Q", _CA, {}),
+    ("gp.shift_trace_toggle", "T", _CA, {}),
     # Flipping (K / B / I filters)
     ("anim2d.flip_step", "COMMA", _CA, {"mode": "PREV"}),
     ("anim2d.flip_step", "PERIOD", _CA, {"mode": "NEXT"}),

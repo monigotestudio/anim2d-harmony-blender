@@ -141,6 +141,10 @@ starts or a file is opened, it stores the camera's rotation in the same custom p
 never replaced, and **Set Up 2D Scene** stores the new camera angle. Turn it off in this add-on's
 preferences ("Save the camera rotation at start-up").
 
+## Shift & Trace while flipping
+
+Flipping between keys no longer closes the Shift & Trace transform box: on a frame with no reference drawing the box is simply hidden and returns on the next valid frame. Switch Shift & Trace on or off at any time with the toggle in the Flipping panel or Ctrl+Alt+T.
+
 ## Peg (keyable 2D transform of a layer)
 
 Panel "Peg" in the 2D Anim tab, like a Harmony peg on a drawing layer. It drives

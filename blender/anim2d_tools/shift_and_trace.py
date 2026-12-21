@@ -1726,8 +1726,12 @@ class GP_OT_shift_trace_transform(Operator):
             self._close(context)
             return {'CANCELLED'}
         if not self.ensure_base(context):
-            self._close(context)
-            return {'CANCELLED'}
+            # Fotograma sin dibujo de referencia (p. ej. al hacer flip entre claves):
+            # la caja se oculta pero NO se cierra; vuelve sola en el siguiente fotograma
+            # valido. Solo se cierra al desactivar Shift & Trace.
+            if self.action:
+                self.cancel_action()
+            return {'PASS_THROUGH'}
 
         # En modo Dibujar solo se captura el clic si se mantiene Alt
         can_grab = (st.interact == 'TRANSFORM') or event.alt
@@ -2039,6 +2043,19 @@ class GP_OT_shift_trace_diagnose(Operator):
         return {'FINISHED'}
 
 
+class GP_OT_shift_trace_toggle(Operator):
+    """Activa o desactiva Shift & Trace (atajo: Ctrl+Alt+T)"""
+    bl_idname = "gp.shift_trace_toggle"
+    bl_label = "Shift & Trace on/off"
+    bl_options = {'REGISTER'}
+
+    def execute(self, context):
+        st = context.scene.shift_trace
+        st.enabled = not st.enabled
+        self.report({'INFO'}, "Shift & Trace " + ("activado" if st.enabled else "desactivado"))
+        return {'FINISHED'}
+
+
 class GP_OT_shift_trace_refresh(Operator):
     """Reconstruye el onion skin y cierra la caja"""
     bl_idname = "gp.shift_trace_refresh"
@@ -2331,6 +2348,7 @@ classes = (
     GP_OT_shift_trace_reset,
     GP_OT_shift_trace_front_view,
     GP_OT_shift_trace_diagnose,
+    GP_OT_shift_trace_toggle,
     GP_OT_shift_trace_refresh,
     VIEW3D_PT_shift_trace,
     VIEW3D_PT_shift_trace_values,

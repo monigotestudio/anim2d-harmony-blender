@@ -1,5 +1,9 @@
 # Changelog
 
+## Extension 0.14.1
+
+- Shift & Trace: the transform box no longer closes when flipping to a frame without a reference drawing; new on/off toggle in the Flipping panel and Ctrl+Alt+T.
+
 ## 0.2.0
 
 - Importer: the Grease Pencil objects are always placed on the XZ plane with Y = 0 and no rotation (they used to take the 3D cursor / view alignment when created).
