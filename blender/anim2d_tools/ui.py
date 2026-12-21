@@ -26,6 +26,7 @@ class ANIM2D_PT_setup(_Panel, bpy.types.Panel):
 
     def draw(self, context):
         layout = self.layout
+        layout.operator("anim2d.workspace", icon="WORKSPACE")
         layout.operator("anim2d.setup_scene", icon="GREASEPENCIL")
         row = layout.row(align=True)
         space = context.space_data
@@ -37,6 +38,8 @@ class ANIM2D_PT_setup(_Panel, bpy.types.Panel):
         )
         row.operator("anim2d.flip_canvas", icon="MOD_MIRROR", depress=flipped)
         row.prop(context.scene.tool_settings, "use_keyframe_insert_auto", text="Auto Key", toggle=True)
+        if space is not None and space.type == "VIEW_3D":
+            layout.operator("anim2d.clean_view", icon="OVERLAY")
 
 
 class ANIM2D_PT_timing(_Panel, bpy.types.Panel):

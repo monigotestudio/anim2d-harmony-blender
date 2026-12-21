@@ -27,6 +27,7 @@ from . import (
     timing,
     ui,
     view_tools,
+    workspace,
 )
 
 # The preferences class and property groups come before ui, whose panels use them.
@@ -39,6 +40,7 @@ _modules = (
     peg,
     quick_edit,
     view_tools,
+    workspace,
     canvas_disc,
     dopesheet,
     harmony_onion,

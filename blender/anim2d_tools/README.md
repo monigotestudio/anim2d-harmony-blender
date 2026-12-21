@@ -238,3 +238,10 @@ In camera view, while the canvas is rotated, a round disc (degree ticks, peg bar
 angle in the middle) turns with the drawing, like the animation disc in Harmony. The area outside
 it is dimmed. It is a viewport overlay only. Configure it in the **Animation Disc** panel: show
 *when rotated* (default) or *always*, plus dimming, size and the angle label.
+
+## Harmony 2D workspace
+
+The **Harmony 2D Workspace** button (top of the *Scene* panel) opens a copy of Blender's "2D
+Animation" workspace configured like Harmony: camera view on paper colour without the 3D grid, axes,
+cursor or gizmos, drawing tools on the left, the 2D Anim tab on the right, the layers dope sheet at
+the bottom, and draw mode on. **Clean Canvas** shows or hides that 3D clutter in any viewport.

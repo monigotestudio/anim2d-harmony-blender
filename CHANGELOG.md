@@ -1,5 +1,12 @@
 # Changelog
 
+## Extension 0.16.0
+
+- **Harmony 2D workspace** (button at the top of the Scene panel): a copy of Blender's "2D Animation"
+  workspace set up Harmony-style: camera view on paper colour, no grid/axes/cursor/gizmos, tools on
+  the left, the 2D Anim tab on the right, dope sheet in Grease Pencil mode at the bottom, draw mode on.
+  *Clean Canvas* toggles the 3D clutter in any viewport.
+
 ## Extension 0.15.2
 
 - Animation Disc: on/off checkbox in the panel header and shortcut Ctrl+Alt+D.
