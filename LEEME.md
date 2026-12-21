@@ -2,6 +2,8 @@
 
 *[English version: README.md](README.md)*
 
+![Espacio de trabajo 2D Animation de Blender con la extensión 2D Animation Tools: un dibujo de Grease Pencil sobre un disco de animación que gira con el lienzo](docs/images/animation-disc.png)
+
 Exporta capas de dibujo de **Toon Boom Harmony** como SVG y las monta en **Blender** como objetos de Grease Pencil, ya en un entorno 2D, a la misma escala y posición que en Harmony.
 
 Con un botón dentro de Harmony: eliges la capa en un diálogo, y el script crea el Composite vectorial y el Write SVG, renderiza la carpeta `frames` y abre Blender con todo importado.
@@ -11,16 +13,14 @@ Los scripts y el instalador de Windows están probados. Si algo falla en tu equi
 
 ![Equivalencias Harmony / Blender: dónde está cada herramienta de Harmony en Blender con la extensión 2D Animation Tools](docs/images/equivalencias.png)
 
-![La extensión 2D Animation Tools en Blender con el disco de animación girando con el lienzo](docs/images/animation-disc.png)
-
 ### Los botones de Harmony
 
 | | Botón | Qué hace | Estado |
 |---|---|---|---|
-| <img src="harmony/script-icons/Anim2D_ExportSetup.png" width="32" alt=""> | **Anim2D_ExportSetup** | Eliges capas, se renderizan en SVG y se abre Blender con todo importado. | Estable |
-| <img src="harmony/script-icons/Anim2D_ExportDrawings.png" width="32" alt=""> | **Anim2D_ExportDrawings** | Exporta todos los dibujos de la escena para reconstruirla entera en Blender desde el `.xstage`. | **Experimental** |
-| <img src="harmony/script-icons/Anim2D_OpenInBlender.png" width="32" alt=""> | **Anim2D_OpenInBlender** | Abre Blender con una carpeta `frames` ya renderizada. | Estable |
-| <img src="harmony/script-icons/Anim2D_ExportRemove.png" width="32" alt=""> | **Anim2D_ExportRemove** | Borra los nodos `A2D_` que creó la exportación. | Estable |
+| <img src="harmony/script-icons/Anim2D_ExportSetup.png" width="64" alt=""> | **Anim2D_ExportSetup** | Eliges capas, se renderizan en SVG y se abre Blender con todo importado. | Estable |
+| <img src="harmony/script-icons/Anim2D_ExportDrawings.png" width="64" alt=""> | **Anim2D_ExportDrawings** | Exporta todos los dibujos de la escena para reconstruirla entera en Blender desde el `.xstage`. | **Experimental** |
+| <img src="harmony/script-icons/Anim2D_OpenInBlender.png" width="64" alt=""> | **Anim2D_OpenInBlender** | Abre Blender con una carpeta `frames` ya renderizada. | Estable |
+| <img src="harmony/script-icons/Anim2D_ExportRemove.png" width="64" alt=""> | **Anim2D_ExportRemove** | Borra los nodos `A2D_` que creó la exportación. | Estable |
 
 > [!WARNING]
 > **La exportación de la escena completa todavía está incompleta.** Reconstruir la escena desde el `.xstage` funciona, pero el movimiento lateral y vertical de la cámara sale desplazado, los dibujos bitmap salen vacíos y las curvas, el sesgo, la rotación 3D y los efectos no se trasladan. Los detalles están en «Estado y límites», en el apartado 4b. La exportación por capas (`Anim2D_ExportSetup`) no tiene estas limitaciones.

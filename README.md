@@ -2,13 +2,13 @@
 
 *[Versión en español: LEEME.md](LEEME.md)*
 
+![Blender's 2D Animation workspace with the 2D Animation Tools extension: a Grease Pencil drawing on an animation disc that turns with the canvas](docs/images/animation-disc.png)
+
 Export drawing layers from **Toon Boom Harmony** as SVG and bring them into **Blender** as Grease Pencil objects, in a ready-to-use 2D setup, at the same scale and position as in Harmony.
 
 One button inside Harmony: pick the layer in a dialog and the script creates the vector Composite and the SVG Write node, renders the `frames` folder and opens Blender with everything imported.
 
 ![Harmony / Blender equivalences: where each Harmony tool lives in Blender with the 2D Animation Tools extension](docs/images/equivalencias.png)
-
-![The 2D Animation Tools extension in Blender with the animation disc turning with the canvas](docs/images/animation-disc.png)
 
 <!-- A short GIF or video of the export button in action would go well here. -->
 
@@ -23,10 +23,10 @@ License: **GPL-3.0-or-later** (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)
 
 | | Button | What it does | Status |
 |---|---|---|---|
-| <img src="harmony/script-icons/Anim2D_ExportSetup.png" width="32" alt=""> | **Anim2D_ExportSetup** | Pick layers, render them as SVG and open Blender with everything imported. | Stable |
-| <img src="harmony/script-icons/Anim2D_ExportDrawings.png" width="32" alt=""> | **Anim2D_ExportDrawings** | Export every drawing of the scene, to rebuild the whole scene in Blender from the `.xstage`. | **Experimental** |
-| <img src="harmony/script-icons/Anim2D_OpenInBlender.png" width="32" alt=""> | **Anim2D_OpenInBlender** | Open Blender with a `frames` folder you already rendered. | Stable |
-| <img src="harmony/script-icons/Anim2D_ExportRemove.png" width="32" alt=""> | **Anim2D_ExportRemove** | Remove the `A2D_` nodes the export created. | Stable |
+| <img src="harmony/script-icons/Anim2D_ExportSetup.png" width="64" alt=""> | **Anim2D_ExportSetup** | Pick layers, render them as SVG and open Blender with everything imported. | Stable |
+| <img src="harmony/script-icons/Anim2D_ExportDrawings.png" width="64" alt=""> | **Anim2D_ExportDrawings** | Export every drawing of the scene, to rebuild the whole scene in Blender from the `.xstage`. | **Experimental** |
+| <img src="harmony/script-icons/Anim2D_OpenInBlender.png" width="64" alt=""> | **Anim2D_OpenInBlender** | Open Blender with a `frames` folder you already rendered. | Stable |
+| <img src="harmony/script-icons/Anim2D_ExportRemove.png" width="64" alt=""> | **Anim2D_ExportRemove** | Remove the `A2D_` nodes the export created. | Stable |
 
 > [!WARNING]
 > **Full scene export is still incomplete.** Rebuilding a whole scene from the `.xstage` (`Anim2D_ExportDrawings` + *File → Import → Harmony scene*) works, but:
