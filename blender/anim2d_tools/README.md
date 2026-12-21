@@ -237,4 +237,4 @@ view and a diagnostic report. Its shortcuts can be changed in Preferences > Keym
 In camera view, while the canvas is rotated, a round disc (degree ticks, peg bar at the bottom,
 angle in the middle) turns with the drawing, like the animation disc in Harmony. The area outside
 it is dimmed. It is a viewport overlay only. Configure it in the **Animation Disc** panel: show
-*when rotated* (default), *always* or *off*, plus dimming, size and the angle label.
+*when rotated* (default) or *always*, plus dimming, size and the angle label.

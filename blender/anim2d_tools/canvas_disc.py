@@ -107,12 +107,15 @@ def rect_tris(center, along, across, direction_deg):
 # ---------------------------------------------------------------------------
 
 class DiscSettings(bpy.types.PropertyGroup):
+    enabled: BoolProperty(
+        name="Animation Disc", default=True,
+        description="Show the animation disc over the camera view",
+    )
     mode: EnumProperty(
         name="Show",
         items=[
             ("ROTATED", "When rotated", "Only while the canvas is rotated"),
             ("ALWAYS", "Always", "Always in camera view"),
-            ("OFF", "Off", "Never"),
         ],
         default="ROTATED",
     )
@@ -237,7 +240,7 @@ def _draw_callback():
     context = bpy.context
     scene = context.scene
     cfg = getattr(scene, "anim2d_disc", None)
-    if cfg is None or cfg.mode == "OFF":
+    if cfg is None or not cfg.enabled:
         return
     geo = _disc_geometry(context)
     if geo is None:
@@ -293,7 +296,7 @@ class ANIM2D_OT_disc_toggle(bpy.types.Operator):
 
     def execute(self, context):
         cfg = context.scene.anim2d_disc
-        cfg.mode = "OFF" if cfg.mode != "OFF" else "ROTATED"
+        cfg.enabled = not cfg.enabled
         for window in context.window_manager.windows:
             for area in window.screen.areas:
                 area.tag_redraw()
@@ -302,8 +305,10 @@ class ANIM2D_OT_disc_toggle(bpy.types.Operator):
 
 def draw_panel(layout, context):
     cfg = context.scene.anim2d_disc
-    layout.prop(cfg, "mode", text="Disc")
-    if cfg.mode != "OFF":
+    layout.prop(cfg, "enabled", text="Show disc", toggle=True,
+                icon="CHECKBOX_HLT" if cfg.enabled else "CHECKBOX_DEHLT")
+    if cfg.enabled:
+        layout.prop(cfg, "mode", text="")
         col = layout.column(align=True)
         col.prop(cfg, "dim", slider=True)
         col.prop(cfg, "scale", slider=True)

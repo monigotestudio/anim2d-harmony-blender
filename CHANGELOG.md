@@ -1,5 +1,9 @@
 # Changelog
 
+## Extension 0.15.2
+
+- Animation Disc: on/off checkbox in the panel header and shortcut Ctrl+Alt+D.
+
 ## Extension 0.15.1
 
 - Animation Disc redrawn after a real plexiglass disc: two long ruler peg bars (top and bottom,

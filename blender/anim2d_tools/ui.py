@@ -489,6 +489,9 @@ class ANIM2D_PT_disc(_Panel, bpy.types.Panel):
     bl_idname = "ANIM2D_PT_disc"
     bl_options = {"DEFAULT_CLOSED"}
 
+    def draw_header(self, context):
+        self.layout.prop(context.scene.anim2d_disc, "enabled", text="")
+
     def draw(self, context):
         self.layout.label(text="Turns with the canvas (camera view)")
         canvas_disc.draw_panel(self.layout, context)
@@ -531,6 +534,7 @@ _SHORTCUTS = (
     ("anim2d.remove_time", "DOWN_ARROW", _CA, {}),
     ("anim2d.flip_canvas", "F", _CA, {}),
     ("anim2d.quick_edit", "Q", _CA, {}),
+    ("anim2d.disc_toggle", "D", _CA, {}),
     ("gp.shift_trace_toggle", "T", _CA, {}),
     # Flipping (K / B / I filters)
     ("anim2d.flip_step", "COMMA", _CA, {"mode": "PREV"}),
