@@ -26,7 +26,7 @@ class ANIM2D_PT_setup(_Panel, bpy.types.Panel):
 
     def draw(self, context):
         layout = self.layout
-        layout.operator("anim2d.workspace", icon="WORKSPACE")
+        layout.operator("anim2d.workspace", icon="WORKSPACE", text="Harmony Layout")
         layout.operator("anim2d.setup_scene", icon="GREASEPENCIL")
         row = layout.row(align=True)
         space = context.space_data

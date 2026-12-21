@@ -239,9 +239,10 @@ angle in the middle) turns with the drawing, like the animation disc in Harmony.
 it is dimmed. It is a viewport overlay only. Configure it in the **Animation Disc** panel: show
 *when rotated* (default) or *always*, plus dimming, size and the angle label.
 
-## Harmony 2D workspace
+## Harmony layout
 
-The **Harmony 2D Workspace** button (top of the *Scene* panel) opens a copy of Blender's "2D
-Animation" workspace configured like Harmony: camera view on paper colour without the 3D grid, axes,
-cursor or gizmos, drawing tools on the left, the 2D Anim tab on the right, the layers dope sheet at
-the bottom, and draw mode on. **Clean Canvas** shows or hides that 3D clutter in any viewport.
+The **Harmony Layout** button (top of the *Scene* panel) configures the workspace you are in, Harmony
+style: camera view on paper colour without the 3D grid, axes, cursor or gizmos, the 2D Anim tab open,
+the dope sheet in layers mode, and draw mode on. It only changes settings; it never creates or
+switches workspaces (that crashed Blender 5.3 in version 0.16.0). Use it on Blender's "2D Animation"
+workspace. **Clean Canvas** shows or hides the 3D clutter in any viewport.

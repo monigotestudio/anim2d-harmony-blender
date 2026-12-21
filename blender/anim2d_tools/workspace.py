@@ -1,26 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""A Harmony-like workspace: clean camera view, tools on the left, the 2D Anim
-tab on the right and the layers/timing at the bottom.
+"""A Harmony-like layout for the current workspace: clean camera view, tools on
+the left, the 2D Anim tab on the right and the layers at the bottom.
 
-Built from Blender's own "2D Animation" workspace (or a copy of the current one)
-and then configured. Written from scratch for Blender 5.x.
+It only changes settings of the editors already on screen. It never creates,
+duplicates or switches workspaces (doing that from Python crashed Blender 5.3).
+Written from scratch for Blender 5.x.
 """
-
-import os
 
 import bpy
 
 from . import gptools_bridge as bridge
 
-WORKSPACE_NAME = "Harmony 2D"
 PAPER = (0.94, 0.94, 0.93)
-
-
-def _template_blend():
-    base = bpy.utils.resource_path("LOCAL")
-    path = os.path.join(base, "scripts", "startup", "bl_app_templates_system",
-                        "2D_Animation", "startup.blend")
-    return path if os.path.isfile(path) else None
 
 
 def clean_3d_view(space, clean=True):
@@ -79,46 +70,21 @@ def configure_screen(screen, scene):
         area.tag_redraw()
 
 
-def _find_or_create(context):
-    ws = bpy.data.workspaces.get(WORKSPACE_NAME)
-    if ws is not None:
-        return ws
-    before = set(bpy.data.workspaces.keys())
-    source = bpy.data.workspaces.get("2D Animation")
-    path = _template_blend()
-    if source is not None:
-        context.window.workspace = source
-        bpy.ops.workspace.duplicate()
-    elif path:
-        bpy.ops.workspace.append_activate(idname="2D Animation", filepath=path)
-    else:
-        bpy.ops.workspace.duplicate()
-    new = [n for n in bpy.data.workspaces.keys() if n not in before]
-    ws = bpy.data.workspaces[new[0]] if new else context.window.workspace
-    ws.name = WORKSPACE_NAME
-    return ws
-
-
 class ANIM2D_OT_workspace(bpy.types.Operator):
     bl_idname = "anim2d.workspace"
-    bl_label = "Harmony 2D Workspace"
+    bl_label = "Harmony Layout"
     bl_description = (
-        "Open a Harmony-like workspace: clean camera view on paper, tools on the left, "
-        "the 2D Anim tab on the right and the layers at the bottom"
+        "Set up this workspace Harmony-style: clean camera view on paper, tools on the left, "
+        "the 2D Anim tab on the right and the layers at the bottom. It does not create or "
+        "switch workspaces"
     )
 
     def execute(self, context):
-        try:
-            ws = _find_or_create(context)
-        except Exception as exc:
-            self.report({"ERROR"}, str(exc))
-            return {"CANCELLED"}
-        context.window.workspace = ws
+        screen = context.window.screen
         scene = context.scene
         if not any(o.type == "GREASEPENCIL" for o in scene.objects):
             bpy.ops.anim2d.setup_scene("EXEC_DEFAULT")
-        for screen in ws.screens:
-            configure_screen(screen, scene)
+        configure_screen(screen, scene)
 
         def _later():
             try:
@@ -135,8 +101,7 @@ class ANIM2D_OT_workspace(bpy.types.Operator):
                     area = next(a for a in win.screen.areas if a.type == "VIEW_3D")
                     with ctx.temp_override(window=win, area=area):
                         bpy.ops.object.mode_set(mode="PAINT_GREASE_PENCIL")
-                for screen in bpy.data.workspaces[WORKSPACE_NAME].screens:
-                    configure_screen(screen, ctx.scene)
+                configure_screen(ctx.window.screen, ctx.scene)
             except Exception:
                 pass
             return None

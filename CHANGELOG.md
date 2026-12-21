@@ -1,5 +1,11 @@
 # Changelog
 
+## Extension 0.16.1
+
+- **Fix: crash of Blender 5.3** when pressing the *Harmony 2D Workspace* button (it created and
+  switched workspaces from Python). The button is now **Harmony Layout**: it configures the
+  current workspace only and never creates or switches workspaces.
+
 ## Extension 0.16.0
 
 - **Harmony 2D workspace** (button at the top of the Scene panel): a copy of Blender's "2D Animation"
