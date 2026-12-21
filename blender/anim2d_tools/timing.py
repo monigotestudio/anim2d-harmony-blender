@@ -135,6 +135,81 @@ class ANIM2D_OT_copy_to_next(_GPOperator, bpy.types.Operator):
         return {"FINISHED"}
 
 
+class ANIM2D_OT_drawing_new(_GPOperator, bpy.types.Operator):
+    """Create a blank drawing: at the current frame if it has none, otherwise right after the current one"""
+
+    bl_idname = "anim2d.drawing_new"
+    bl_label = "Create Drawing"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        gp = _active_gp(context)
+        layer = gp.layers.active
+        if layer is None or layer.lock:
+            self.report({"WARNING"}, "Select an unlocked layer")
+            return {"CANCELLED"}
+        scene = context.scene
+        current = scene.frame_current
+        numbers = {f.frame_number for f in layer.frames}
+        target = current + 1 if current in numbers else current
+        while target in numbers:
+            target += 1
+        layer.frames.new(target)
+        scene.frame_current = target
+        if target > scene.frame_end:
+            scene.frame_end = target
+        return {"FINISHED"}
+
+
+class ANIM2D_OT_drawing_duplicate(_GPOperator, bpy.types.Operator):
+    """Duplicate the current drawing on the next free frame and go there"""
+
+    bl_idname = "anim2d.drawing_duplicate"
+    bl_label = "Duplicate Drawing"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        gp = _active_gp(context)
+        layer = gp.layers.active
+        if layer is None or layer.lock:
+            self.report({"WARNING"}, "Select an unlocked layer")
+            return {"CANCELLED"}
+        source = layer.current_frame()
+        if source is None:
+            self.report({"WARNING"}, "There is no drawing to duplicate here")
+            return {"CANCELLED"}
+        scene = context.scene
+        numbers = {f.frame_number for f in layer.frames}
+        target = scene.frame_current + 1
+        while target in numbers:
+            target += 1
+        layer.frames.copy(source.frame_number, target)
+        scene.frame_current = target
+        if target > scene.frame_end:
+            scene.frame_end = target
+        return {"FINISHED"}
+
+
+class ANIM2D_OT_drawing_delete(_GPOperator, bpy.types.Operator):
+    """Delete the current drawing (the previous one holds in its place)"""
+
+    bl_idname = "anim2d.drawing_delete"
+    bl_label = "Delete Drawing"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        gp = _active_gp(context)
+        layer = gp.layers.active
+        if layer is None or layer.lock:
+            self.report({"WARNING"}, "Select an unlocked layer")
+            return {"CANCELLED"}
+        source = layer.current_frame()
+        if source is None:
+            return {"CANCELLED"}
+        layer.frames.remove(source.frame_number)
+        return {"FINISHED"}
+
+
 def flip_view(rv3d, scene):
     """Flip the viewport horizontally. Returns (ok, switched_to_camera, message).
 
@@ -191,5 +266,8 @@ classes = (
     ANIM2D_OT_insert_time,
     ANIM2D_OT_remove_time,
     ANIM2D_OT_copy_to_next,
+    ANIM2D_OT_drawing_new,
+    ANIM2D_OT_drawing_duplicate,
+    ANIM2D_OT_drawing_delete,
     ANIM2D_OT_flip_canvas,
 )

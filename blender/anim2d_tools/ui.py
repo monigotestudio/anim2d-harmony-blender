@@ -20,6 +20,34 @@ class _Panel:
     bl_category = bridge.CATEGORY
 
 
+class ANIM2D_PT_drawing(_Panel, bpy.types.Panel):
+    """Harmony's drawing buttons: create, duplicate, delete, exposure and onion skin."""
+
+    bl_label = "Drawing"
+    bl_idname = "ANIM2D_PT_drawing"
+
+    @classmethod
+    def poll(cls, context):
+        return _is_gp(context)
+
+    def draw(self, context):
+        layout = self.layout
+        col = layout.column(align=True)
+        col.operator("anim2d.drawing_new", icon="FILE_NEW")
+        col.operator("anim2d.drawing_duplicate", icon="DUPLICATE")
+        col.operator("anim2d.drawing_delete", icon="TRASH")
+        row = layout.row(align=True)
+        row.operator("anim2d.insert_time", text="Hold +1", icon="ADD")
+        row.operator("anim2d.remove_time", text="Hold -1", icon="REMOVE")
+        row = layout.row(align=True)
+        row.operator("anim2d.flip_step", text="", icon="TRIA_LEFT").mode = "PREV"
+        row.operator("anim2d.flip_play", text="Flip", icon="PLAY")
+        row.operator("anim2d.flip_step", text="", icon="TRIA_RIGHT").mode = "NEXT"
+        row = layout.row(align=True)
+        row.prop(context.scene.anim2d_honion, "enabled", text="Onion Skin", toggle=True, icon="ONIONSKIN_ON")
+        row.operator("anim2d.light_table", text="Light Table", icon="LIGHT")
+
+
 class ANIM2D_PT_setup(_Panel, bpy.types.Panel):
     bl_label = "Scene"
     bl_idname = "ANIM2D_PT_setup"
@@ -270,6 +298,12 @@ class ANIM2D_PT_layers(_Panel, bpy.types.Panel):
         row = layout.row(align=True)
         row.operator("grease_pencil.layer_add", icon="ADD", text="Add")
         row.operator("grease_pencil.layer_remove", icon="REMOVE", text="Remove")
+        row = layout.row(align=True)
+        if bridge.has_operator("grease_pencil.layer_move"):
+            row.operator("grease_pencil.layer_move", icon="TRIA_UP", text="Up").direction = "UP"
+            row.operator("grease_pencil.layer_move", icon="TRIA_DOWN", text="Down").direction = "DOWN"
+        if bridge.has_operator("grease_pencil.layer_duplicate"):
+            row.operator("grease_pencil.layer_duplicate", icon="DUPLICATE", text="Duplicate")
 
 
 class ANIM2D_PT_harmony_onion(_Panel, bpy.types.Panel):
@@ -512,14 +546,15 @@ class ANIM2D_PT_display(_Panel, bpy.types.Panel):
 
 
 classes = (
+    ANIM2D_PT_drawing,
+    ANIM2D_PT_harmony_onion,
+    ANIM2D_PT_layers,
     ANIM2D_PT_setup,
     ANIM2D_PT_timing,
     ANIM2D_PT_flipping,
     ANIM2D_PT_peg,
     ANIM2D_PT_quick_edit,
     ANIM2D_PT_view_tools,
-    ANIM2D_PT_layers,
-    ANIM2D_PT_harmony_onion,
     ANIM2D_PT_onion,
     ANIM2D_PT_gptools,
     ANIM2D_PT_disc,
@@ -536,6 +571,8 @@ _SHORTCUTS = (
     ("anim2d.insert_time", "UP_ARROW", _CA, {}),
     ("anim2d.remove_time", "DOWN_ARROW", _CA, {}),
     ("anim2d.flip_canvas", "F", _CA, {}),
+    ("anim2d.drawing_new", "N", _CA, {}),
+    ("anim2d.drawing_duplicate", "D", {"ctrl": True, "alt": True, "shift": True}, {}),
     ("anim2d.quick_edit", "Q", _CA, {}),
     ("anim2d.disc_toggle", "D", _CA, {}),
     ("gp.shift_trace_toggle", "T", _CA, {}),
@@ -553,7 +590,7 @@ _SHORTCUTS = (
 
 
 def _header_draw(self, context):
-    """Compact horizontal strip in the Timeline / Dope Sheet header, close to Harmony's bar."""
+    """Compact horizontal strip, close to Harmony's tool-properties bar."""
     if not _is_gp(context):
         return
     layout = self.layout
@@ -561,6 +598,10 @@ def _header_draw(self, context):
     onion = context.scene.anim2d_honion
     layout.separator()
     row = layout.row(align=True)
+    row.operator("anim2d.drawing_new", text="New", icon="FILE_NEW")
+    row.operator("anim2d.drawing_duplicate", text="Duplicate", icon="DUPLICATE")
+    row.operator("anim2d.drawing_delete", text="", icon="TRASH")
+    row.separator()
     row.prop(onion, "enabled", text="Onion", toggle=True)
     row.separator()
     row.prop(flip, "show_key", text="K", toggle=True)
@@ -571,7 +612,7 @@ def _header_draw(self, context):
     row.operator("anim2d.flip_play", text="Flip", icon="PLAY")
 
 
-_HEADERS = ("TIME_HT_editor_buttons", "DOPESHEET_HT_editor_buttons")
+_HEADERS = ("TIME_HT_editor_buttons", "DOPESHEET_HT_editor_buttons", "VIEW3D_HT_tool_header")
 _headers_added = []
 
 

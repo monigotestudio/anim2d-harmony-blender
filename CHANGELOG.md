@@ -1,5 +1,14 @@
 # Changelog
 
+## Extension 0.17.0
+
+- **Harmony-style drawing controls**: new *Drawing* panel at the top of the 2D Anim tab with Create
+  Drawing, Duplicate Drawing, Delete Drawing, Hold +1/-1, flip back/forward/play, Onion Skin and Light
+  Table. The same buttons sit in the viewport tool header. Shortcuts: Ctrl+Alt+N create, Ctrl+Alt+Shift+D
+  duplicate.
+- Panel order now follows Harmony: Drawing, Onion Skin, Layers, then the rest.
+- Layers panel: move layer up/down and duplicate layer.
+
 ## Extension 0.16.1
 
 - **Fix: crash of Blender 5.3** when pressing the *Harmony 2D Workspace* button (it created and

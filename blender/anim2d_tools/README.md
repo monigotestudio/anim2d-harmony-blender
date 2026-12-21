@@ -246,3 +246,11 @@ style: camera view on paper colour without the 3D grid, axes, cursor or gizmos, 
 the dope sheet in layers mode, and draw mode on. It only changes settings; it never creates or
 switches workspaces (that crashed Blender 5.3 in version 0.16.0). Use it on Blender's "2D Animation"
 workspace. **Clean Canvas** shows or hides the 3D clutter in any viewport.
+
+## Drawing controls (Harmony style)
+
+The **Drawing** panel (top of the 2D Anim tab) and the viewport tool header have **Create Drawing**
+(Ctrl+Alt+N: a blank drawing at the current frame, or right after it if the frame already starts a
+drawing), **Duplicate Drawing** (Ctrl+Alt+Shift+D), **Delete Drawing**, **Hold +1/-1**, flip
+back/forward/play, **Onion Skin** and **Light Table**. Below it come the Harmony-style Onion Skin and
+Layers panels (with move up/down and duplicate layer).
