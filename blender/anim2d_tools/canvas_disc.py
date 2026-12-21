@@ -195,6 +195,44 @@ def _disc_geometry(context):
     return c, radius, angle
 
 
+BAR_OFFSET = 0.77     # bar centre distance from the disc centre (x radius)
+BAR_HALF_LEN = 0.87   # half length of the bar (x radius); it overhangs the disc
+BAR_THICK = 0.085
+
+
+def _along(centre, radius, side_deg, offset, shift):
+    """Point `offset` x radius out in direction `side_deg`, `shift` x radius sideways."""
+    p = polar(centre, radius * offset, side_deg)
+    a = math.radians(side_deg)
+    return (p[0] + math.cos(a) * radius * shift, p[1] - math.sin(a) * radius * shift)
+
+
+def _draw_peg_bar(centre, radius, side_deg):
+    brass = (0.86, 0.66, 0.22, 1.0)
+    white = (0.95, 0.95, 0.95, 0.95)
+    mid = _along(centre, radius, side_deg, BAR_OFFSET, 0.0)
+    # Dark bar with its ruler marks.
+    _draw_batch("TRIS", rect_tris(mid, radius * BAR_THICK, radius * BAR_HALF_LEN * 2.0, side_deg),
+                (0.04, 0.04, 0.05, 0.95))
+    ticks = []
+    for i in range(-8, 9):
+        sh = i * 0.1
+        ln = 0.03 if i % 5 == 0 else 0.018
+        ticks += [_along(centre, radius, side_deg, BAR_OFFSET - BAR_THICK * 0.5, sh),
+                  _along(centre, radius, side_deg, BAR_OFFSET - BAR_THICK * 0.5 + ln, sh)]
+    _draw_batch("LINES", ticks, (0.8, 0.8, 0.85, 0.8))
+    # Pegs: round at the centre and ends, slots at +-0.42.
+    for sh in (0.0, -0.82, 0.82):
+        _draw_batch("TRIS", disc_tris(_along(centre, radius, side_deg, BAR_OFFSET, sh), radius * 0.014), brass)
+    for sh in (-0.42, 0.42):
+        _draw_batch("TRIS", rect_tris(_along(centre, radius, side_deg, BAR_OFFSET, sh),
+                                      radius * 0.02, radius * 0.045, side_deg), brass)
+    # Hanging hole beyond the bar, near the rim.
+    hole = _along(centre, radius, side_deg, 0.93, 0.0)
+    _draw_batch("TRIS", disc_tris(hole, radius * 0.045), (0.04, 0.04, 0.05, 0.95))
+    _draw_batch("TRIS", disc_tris(hole, radius * 0.028), white)
+
+
 def _draw_callback():
     context = bpy.context
     scene = context.scene
@@ -226,26 +264,9 @@ def _draw_callback():
         _draw_batch("LINES", tick_lines(centre, radius * 0.985, angle),
                     (0.85, 0.85, 0.9, 0.9))
 
-        # Peg bar at the bottom of the drawing: round centre hole and two slots.
-        peg_r = radius * 0.90
-        ref = polar(centre, peg_r, down)
-        a = math.radians(down)
-        tx, ty = math.cos(a), -math.sin(a)       # tangent
-        gap = radius * 0.11
-        holes = (
-            (ref, "round"),
-            ((ref[0] - tx * gap * 1.0, ref[1] - ty * gap * 1.0), "slot"),
-            ((ref[0] + tx * gap * 1.0, ref[1] + ty * gap * 1.0), "slot"),
-        )
-        # a bar behind the pegs
-        _draw_batch("TRIS", rect_tris(ref, radius * 0.04, gap * 2.9, down),
-                    (0.25, 0.25, 0.3, 0.55))
-        for pos, kind in holes:
-            if kind == "round":
-                _draw_batch("TRIS", disc_tris(pos, radius * 0.016), (0.95, 0.95, 0.95, 0.95))
-            else:
-                _draw_batch("TRIS", rect_tris(pos, radius * 0.03, radius * 0.012, down + 90.0),
-                            (0.95, 0.95, 0.95, 0.95))
+        # Peg bars at the top and bottom of the drawing, like a real disc.
+        for side in (angle, down):
+            _draw_peg_bar(centre, radius, side)
     finally:
         gpu.state.line_width_set(1.0)
         gpu.state.blend_set("NONE")

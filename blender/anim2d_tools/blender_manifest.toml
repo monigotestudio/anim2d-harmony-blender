@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "anim2d_tools"
-version = "0.15.0"
+version = "0.15.1"
 name = "2D Animation Tools"
 tagline = "Traditional 2D animation helpers for Grease Pencil"
 maintainer = "Monigotes Estudio 2.0 <info@monigotestudio.com>"

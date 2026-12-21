@@ -1,5 +1,10 @@
 # Changelog
 
+## Extension 0.15.1
+
+- Animation Disc redrawn after a real plexiglass disc: two long ruler peg bars (top and bottom,
+  overhanging the disc) with centre and slot pegs, and a hole near the rim on each side.
+
 ## Extension 0.15.0
 
 - **Animation Disc**: when the canvas is rotated (Grease Pencil Tools' Rotate Canvas) a round
