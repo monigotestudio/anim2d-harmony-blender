@@ -11,7 +11,7 @@ One button inside Harmony: pick the layer in a dialog and the script creates the
 <!-- A short GIF or video of the export button in action would go well here. -->
 
 Tested on: Harmony Premium 25.2 (macOS) and Harmony Premium 24 (Windows 11), both with Blender 5.3.
-The scripts work on Windows; **the PowerShell installer itself has not been tested yet** (install manually if it fails, see below). Please report back in an issue.
+Both the scripts and the Windows installer are tested. If something fails on your setup, please report it in an issue.
 
 License: **GPL-3.0-or-later** (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)).
 
@@ -53,7 +53,7 @@ anim2d-harmony-blender/
 ├── LICENSE, NOTICE.md        GPL-3.0 license and third-party credits
 ├── CHANGELOG.md
 ├── install_mac.command       macOS installer
-├── install_windows.ps1       Windows installer (untested)
+├── install_windows.ps1       Windows installer
 ├── harmony/
 │   ├── Anim2D_ExportSetup.js     main button: dialog + nodes + render + open Blender
 │   ├── Anim2D_ExportDrawings.js  (experimental) every drawing as SVG, to rebuild the .blend
@@ -71,7 +71,7 @@ anim2d-harmony-blender/
 
 ## Requirements
 
-- Toon Boom Harmony Premium 25 (QtScript/ES5; may work on 24, untested).
+- Toon Boom Harmony Premium 24 or 25 (QtScript/ES5).
 - Blender **5.0 or later** (uses the native SVG → Grease Pencil importer, `wm.grease_pencil_import_svg`).
 - The Harmony scene must be in a folder where Harmony can create subfolders (see *Known issues*).
 
@@ -84,7 +84,14 @@ anim2d-harmony-blender/
 4. Restart Harmony.
 
 ### Windows
-Right-click `install_windows.ps1` → *Run with PowerShell*. If PowerShell blocks it: `Set-ExecutionPolicy -Scope Process Bypass`, then run it again.
+1. Unzip.
+2. Open PowerShell **in the unzipped folder**: in File Explorer, click the address bar, type `powershell` and press Enter.
+3. Run:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\install_windows.ps1
+   ```
+   `-ExecutionPolicy Bypass` applies only to this run, so you don't need to change any system setting. (Right-click → *Run with PowerShell* also works when your execution policy allows it.)
+4. Restart Harmony.
 It picks the Harmony that matches the scripts folder you choose (`2400-scripts` → Harmony 24) and the newest Blender.
 On Windows the scripts start Harmony (`-batch`) and Blender through a small `.bat` written to your `%TEMP%` folder, because Harmony's `Process2` does not quote paths with spaces (Blender then reports *"The file is not a valid Blender file"*). Nothing to configure.
 
@@ -143,7 +150,7 @@ This path is experimental: see the limits in [The Harmony buttons](#the-harmony-
 2. Delete from the scripts folder: `Anim2D_*.js`, `harmony_gp_import.py`, `harmony_xstage.py`, `harmony_scene_to_blend.py`, `script-icons/Anim2D_*.png` and the `Anim2D_` lines in `buttonlist.xml`.
 
 ## Contributing
-Bug reports and test results are very welcome, especially for the **Windows installer**, other Harmony/Blender versions, and `calib.txt` files from your scenes (to fix the camera offset). Please use the bug report template and include your OS, versions and the `[Anim2D]` lines from Harmony's Message Log.
+Bug reports and test results are very welcome, especially for other Harmony/Blender versions, and `calib.txt` files from your scenes (to fix the camera offset). Please use the bug report template and include your OS, versions and the `[Anim2D]` lines from Harmony's Message Log.
 
 ## Author
 Made by **Monigotes Estudio 2.0** — [info@monigotestudio.com](mailto:info@monigotestudio.com).

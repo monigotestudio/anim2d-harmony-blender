@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Monigotes Estudio 2.0 <info@monigotestudio.com>
-# Instalador Anim2D (Windows). Los scripts estan probados en Harmony 24 + Blender 5.3 (Windows 11); este instalador aun no. Ejecutar con clic derecho > "Ejecutar con PowerShell".
+# Instalador Anim2D (Windows). Probado en Harmony 24 + Blender 5.3 (Windows 11).
+# Uso, desde PowerShell en esta carpeta:  powershell -ExecutionPolicy Bypass -File .\install_windows.ps1
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $pref = Join-Path $env:APPDATA "Toon Boom Animation"
 Write-Host "== Anim2D: instalacion en Windows =="

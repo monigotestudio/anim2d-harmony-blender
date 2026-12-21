@@ -7,7 +7,7 @@ Exporta capas de dibujo de **Toon Boom Harmony** como SVG y las monta en **Blend
 Con un botón dentro de Harmony: eliges la capa en un diálogo, y el script crea el Composite vectorial y el Write SVG, renderiza la carpeta `frames` y abre Blender con todo importado.
 
 Probado en: Harmony Premium 25.2 (macOS, interfaz en español) y Harmony Premium 24 (Windows 11), los dos con Blender 5.3.
-Los scripts funcionan en Windows; **el instalador de PowerShell aún no está probado** (si falla, instala a mano, ver más abajo). Cuéntanos qué tal en un issue.
+Los scripts y el instalador de Windows están probados. Si algo falla en tu equipo, cuéntanoslo en un issue.
 
 ![Equivalencias Harmony / Blender: dónde está cada herramienta de Harmony en Blender con la extensión 2D Animation Tools](docs/images/equivalencias.png)
 
@@ -35,7 +35,7 @@ anim2d-harmony-blender/
 ├── LICENSE, NOTICE.md        licencia GPL-3.0 y créditos de terceros
 ├── CHANGELOG.md              historial de versiones
 ├── install_mac.command       instalador para macOS
-├── install_windows.ps1       instalador para Windows (los scripts están probados; el instalador, no)
+├── install_windows.ps1       instalador para Windows
 ├── harmony/
 │   ├── Anim2D_ExportSetup.js     botón principal: diálogo + nodos + render + abrir Blender
 │   ├── Anim2D_ExportDrawings.js  (v1) dibujos en SVG por capa, para reconstruir el .blend
@@ -53,7 +53,7 @@ anim2d-harmony-blender/
 
 ## 2. Requisitos
 
-- Toon Boom Harmony Premium 25 (los scripts son QtScript/ES5; deberían servir en 24 o 25, no probado en otras versiones).
+- Toon Boom Harmony Premium 24 o 25 (los scripts son QtScript/ES5).
 - Blender **5.0 o superior** (usa el importador nativo de SVG a Grease Pencil, `wm.grease_pencil_import_svg`).
 - La escena de Harmony debe estar en una carpeta **donde Harmony pueda crear subcarpetas** (ver «Problemas»).
 
@@ -71,7 +71,16 @@ anim2d-harmony-blender/
 4. Reinicia Harmony.
 
 ### Windows (automática)
-Clic derecho en `install_windows.ps1` → «Ejecutar con PowerShell». Hace lo mismo que el de macOS, con las carpetas `%APPDATA%\Toon Boom Animation\...` y `C:\Program Files\...`. Si PowerShell bloquea el script: `Set-ExecutionPolicy -Scope Process Bypass` y vuelve a ejecutarlo.
+1. Descomprime el zip.
+2. Abre PowerShell **en la carpeta descomprimida**: en el Explorador de archivos, haz clic en la barra de direcciones, escribe `powershell` y pulsa Intro.
+3. Ejecuta:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\install_windows.ps1
+   ```
+   `-ExecutionPolicy Bypass` solo afecta a esta ejecución, así que no tienes que cambiar ningún ajuste del sistema. (Clic derecho → «Ejecutar con PowerShell» también funciona si tu política de ejecución lo permite.)
+4. Reinicia Harmony.
+
+Hace lo mismo que el de macOS, con las carpetas `%APPDATA%\Toon Boom Animation\...` y `C:\Program Files\...`.
 Elige el Harmony que coincide con la carpeta de scripts (`2400-scripts` → Harmony 24) y el Blender más nuevo. En Windows los scripts lanzan Harmony (`-batch`) y Blender mediante un pequeño `.bat` escrito en tu carpeta `%TEMP%`, porque `Process2` de Harmony no pone comillas a las rutas con espacios (Blender avisaría «The file is not a valid Blender file»). No hay nada que configurar.
 
 ### Instalación manual
@@ -180,7 +189,6 @@ Opciones del importador de Blender (panel del operador): escala (por defecto 10)
 
 ## 8. Contribuir
 Los informes de errores y las pruebas en otras versiones son muy bienvenidos, sobre todo:
-- el instalador de **Windows**;
 - otras versiones de Harmony (22, 24) y de Blender;
 - el `calib.txt` de tus escenas, para corregir el desplazamiento de la cámara en la vía `.xstage`.
 
