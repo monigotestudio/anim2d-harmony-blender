@@ -1,5 +1,12 @@
 # Changelog
 
+## Extension 0.15.0
+
+- **Animation Disc**: when the canvas is rotated (Grease Pencil Tools' Rotate Canvas) a round
+  disc with degree ticks, a peg bar and the angle turns with the drawing, like Harmony's
+  animation disc. Viewport overlay only. Options in the new *Animation Disc* panel
+  (when rotated / always / off, outside dimming, size, angle label).
+
 ## Extension 0.14.1
 
 - Shift & Trace: the transform box no longer closes when flipping to a frame without a reference drawing; new on/off toggle in the Flipping panel and Ctrl+Alt+T.

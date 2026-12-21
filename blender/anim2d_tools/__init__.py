@@ -14,6 +14,7 @@ GPL-3.0-or-later) included here with a few integration changes (see its header).
 import bpy
 
 from . import (
+    canvas_disc,
     dopesheet,
     flipping,
     gptools_bridge,
@@ -38,6 +39,7 @@ _modules = (
     peg,
     quick_edit,
     view_tools,
+    canvas_disc,
     dopesheet,
     harmony_onion,
     ui,
@@ -51,6 +53,7 @@ def register():
             bpy.utils.register_class(cls)
     flipping.register_props()
     peg.register_props()
+    canvas_disc.register_props()
     shift_and_trace.register_props()
     harmony_onion.register_props()
     ui.register_keymaps()
@@ -63,6 +66,7 @@ def unregister():
     ui.unregister_headers()
     ui.unregister_keymaps()
     harmony_onion.unregister_props()
+    canvas_disc.unregister_props()
     peg.unregister_props()
     flipping.unregister_props()
     shift_and_trace.unregister_props()
