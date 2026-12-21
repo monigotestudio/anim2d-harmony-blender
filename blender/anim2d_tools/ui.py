@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Monigotes Estudio 2.0 <info@monigotestudio.com>
 """Sidebar panels and keyboard shortcuts."""
 
 import bpy
@@ -59,6 +58,174 @@ class ANIM2D_PT_timing(_Panel, bpy.types.Panel):
         row = layout.row(align=True)
         row.operator("screen.keyframe_jump", text="Prev Key", icon="TRIA_LEFT").next = False
         row.operator("screen.keyframe_jump", text="Next Key", icon="TRIA_RIGHT").next = True
+
+
+class ANIM2D_PT_flipping(_Panel, bpy.types.Panel):
+    """Flip through drawings by kind, like Harmony's flipping and onion skin filters."""
+
+    bl_label = "Flipping"
+    bl_idname = "ANIM2D_PT_flipping"
+
+    @classmethod
+    def poll(cls, context):
+        return _is_gp(context)
+
+    def draw(self, context):
+        layout = self.layout
+        s = context.scene.anim2d_flip
+        row = layout.row(align=True)
+        row.prop(s, "show_key", text="K", toggle=True)
+        row.prop(s, "show_breakdown", text="B", toggle=True)
+        row.prop(s, "show_inbetween", text="I", toggle=True)
+        row.prop(s, "all_layers", text="Layers", toggle=True)
+        row = layout.row(align=True)
+        row.operator("anim2d.flip_step", text="", icon="REW").mode = "FIRST"
+        row.operator("anim2d.flip_step", text="Prev", icon="TRIA_LEFT").mode = "PREV"
+        row.operator("anim2d.flip_step", text="Next", icon="TRIA_RIGHT").mode = "NEXT"
+        row.operator("anim2d.flip_step", text="", icon="FF").mode = "LAST"
+        row = layout.row(align=True)
+        row.label(text="Mark as")
+        for kind in ("K", "B", "I"):
+            row.operator("anim2d.set_kind", text=kind).kind = kind
+        row = layout.row(align=True)
+        row.operator("anim2d.flip_play", text="Flip", icon="PLAY")
+        row.prop(s, "speed", text="fps")
+        row.prop(s, "loop", text="", icon="FILE_REFRESH")
+
+
+class ANIM2D_PT_peg(_Panel, bpy.types.Panel):
+    """Keyable 2D transform of the active layer (a Harmony-style peg)."""
+
+    bl_label = "Peg"
+    bl_idname = "ANIM2D_PT_peg"
+
+    @classmethod
+    def poll(cls, context):
+        from . import peg as _peg
+        return _peg._active_layer(context)[0] is not None
+
+    def draw(self, context):
+        layout = self.layout
+        s = context.scene.anim2d_peg
+        from . import peg as _peg
+        gp, layer = _peg._active_layer(context)
+        if layer is None:
+            layout.label(text="No active layer")
+            return
+        layout.label(text=layer.name, icon="OUTLINER_DATA_GREASEPENCIL")
+        col = layout.column(align=True)
+        row = col.row(align=True)
+        row.prop(s, "pos_x")
+        row.prop(s, "pos_z")
+        col.prop(s, "rot")
+        col.prop(s, "scale")
+        box = layout.box()
+        box.label(text="Pivot")
+        row = box.row(align=True)
+        row.prop(s, "pivot_x", text="X")
+        row.prop(s, "pivot_z", text="Z")
+        row = box.row(align=True)
+        row.operator("anim2d.peg_pivot", text="To 3D cursor").where = "CURSOR"
+        row.operator("anim2d.peg_pivot", text="Origin").where = "ZERO"
+        row = layout.row(align=True)
+        row.operator("anim2d.peg_key", text="Key", icon="KEY_HLT")
+        row.operator("anim2d.peg_unkey", text="Delete key", icon="KEY_DEHLT")
+        layout.operator("anim2d.peg_reset", icon="LOOP_BACK")
+
+        # Pegs (Empties) and hierarchy
+        box = layout.box()
+        head = box.row()
+        head.label(text="Pegs")
+        head.operator("anim2d.peg_add", text="", icon="ADD")
+        for p, depth in _peg.peg_tree(context, gp):
+            row = box.row(align=True)
+            if depth:
+                row.label(text="", icon="BLANK1")
+                for _i in range(depth - 1):
+                    row.label(text="", icon="BLANK1")
+            linked = layer.parent == p
+            op = row.operator("anim2d.peg_link", text="", icon="LINKED" if linked else "UNLINKED",
+                              depress=linked)
+            op.peg = p.name
+            row.operator("anim2d.peg_select", text=p.name, icon="EMPTY_ARROWS").peg = p.name
+            row.operator("anim2d.peg_key_peg", text="", icon="KEY_HLT").peg = p.name
+            k = row.operator("anim2d.peg_key_peg", text="", icon="KEY_DEHLT")
+            k.peg = p.name
+            k.delete = True
+            row.operator("anim2d.peg_parent", text="", icon="DECORATE_LINKED").peg = p.name
+            row.operator("anim2d.peg_toggle_visible", text="",
+                         icon="HIDE_ON" if p.hide_viewport else "HIDE_OFF").peg = p.name
+            row.operator("anim2d.peg_remove", text="", icon="X").peg = p.name
+
+
+class ANIM2D_PT_quick_edit(_Panel, bpy.types.Panel):
+    """Lasso-select strokes while drawing and transform them."""
+
+    bl_label = "Quick Edit"
+    bl_idname = "ANIM2D_PT_quick_edit"
+
+    @classmethod
+    def poll(cls, context):
+        return _is_gp(context)
+
+    def draw(self, context):
+        from . import quick_edit as qe
+        layout = self.layout
+        on = qe.is_active(context)
+        layout.operator("anim2d.quick_edit", text="Quick Edit: ON" if on else "Quick Edit",
+                        icon="SELECT_SET", depress=on)
+        if not on:
+            layout.label(text="Lasso + move / rotate / scale gizmos")
+            return
+        layout.label(text="Lasso: Shift adds, Ctrl subtracts")
+        row = layout.row(align=True)
+        for action, text in (("SELECT", "All"), ("DESELECT", "None"), ("INVERT", "Invert")):
+            row.operator("anim2d.qe_select", text=text).action = action
+        row = layout.row(align=True)
+        for cmd, text in (("COPY", "Copy"), ("PASTE", "Paste"), ("DUPLICATE", "Duplicate"), ("DELETE", "Delete")):
+            row.operator("anim2d.qe_command", text=text).command = cmd
+        row = layout.row(align=True)
+        row.operator("anim2d.qe_command", text="Flip H", icon="MOD_MIRROR").command = "FLIP_H"
+        row.operator("anim2d.qe_command", text="Flip V").command = "FLIP_V"
+        row.operator("anim2d.qe_command", text="Skew").command = "SKEW"
+        layout.operator("anim2d.qe_move_to_layer", icon="OUTLINER_DATA_GREASEPENCIL")
+        box = layout.box()
+        box.label(text="Pivot")
+        box.prop(context.scene.tool_settings, "transform_pivot_point", text="")
+        box.operator("anim2d.qe_command", text="3D cursor to selection").command = "CURSOR"
+
+
+class ANIM2D_PT_view_tools(_Panel, bpy.types.Panel):
+    """Pick layers by clicking and fade the inactive ones."""
+
+    bl_label = "Layers in viewport"
+    bl_idname = "ANIM2D_PT_view_tools"
+
+    def draw(self, context):
+        from . import view_tools as vt
+        layout = self.layout
+        col = layout.column(align=True)
+        col.operator("anim2d.pick_layer", text="Pick layer (Alt+click)", icon="RESTRICT_SELECT_OFF")
+        col.operator("anim2d.pick_object", text="Pick drawing (Ctrl+Shift+click)", icon="OBJECT_DATA")
+        space = context.space_data
+        overlay = getattr(space, "overlay", None)
+        if overlay is None:
+            return
+        props = vt.fade_available(overlay)
+        if not props:
+            return
+        box = layout.box()
+        row = box.row(align=True)
+        row.operator("anim2d.fade_inactive", text="Fade on").enable = True
+        row.operator("anim2d.fade_inactive", text="Fade off").enable = False
+        labels = {"use_gpencil_fade_layers": "Inactive layers",
+                  "use_gpencil_fade_objects": "Inactive objects",
+                  "use_gpencil_fade_gp_objects": "Inactive drawings"}
+        for p in props:
+            box.prop(overlay, p, text=labels.get(p, p))
+        for p, label in (("gpencil_fade_layer", "Layer opacity"), ("gpencil_fade_objects", "Object opacity")):
+            if hasattr(overlay, p):
+                box.prop(overlay, p, text=label, slider=True)
 
 
 class ANIM2D_PT_layers(_Panel, bpy.types.Panel):
@@ -142,26 +309,30 @@ class ANIM2D_PT_harmony_onion(_Panel, bpy.types.Panel):
         row.prop(s, "show_inbetween", text="I", toggle=True)
         row.prop(s, "all_layers", text="Layers", toggle=True)
 
-        split = layout.split(factor=0.5, align=True)
-        left = split.column(align=True)
-        right = split.column(align=True)
-        left.label(text="Before", icon="COLORSET_01_VEC")
-        right.label(text="After", icon="COLORSET_03_VEC")
-        for i in range(harmony_onion.COUNT):
-            row = left.row(align=True)
-            row.prop(s, "before_enabled", index=i, text=str(i + 1), toggle=True)
-            sub = row.row(align=True)
-            sub.active = s.before_enabled[i]
-            sub.prop(s, "before_opacity", index=i, text="", slider=True)
-
-            row = right.row(align=True)
-            sub = row.row(align=True)
-            sub.active = s.after_enabled[i]
-            sub.prop(s, "after_opacity", index=i, text="", slider=True)
-            row.prop(s, "after_enabled", index=i, text=str(i + 1), toggle=True)
+        # Horizontal, like Harmony's onion bar: numbered buttons in a row with the
+        # opacity sliders in a row right under them (before, then after).
+        for label, icon, en, op in (
+            ("Before", "COLORSET_01_VEC", "before_enabled", "before_opacity"),
+            ("After", "COLORSET_03_VEC", "after_enabled", "after_opacity"),
+        ):
+            layout.label(text=label, icon=icon)
+            col = layout.column(align=True)
+            grid = col.grid_flow(row_major=True, columns=harmony_onion.COUNT, even_columns=True, even_rows=True, align=True)
+            for i in range(harmony_onion.COUNT):
+                grid.prop(s, en, index=i, text=str(i + 1), toggle=True)
+            grid = col.grid_flow(row_major=True, columns=harmony_onion.COUNT, even_columns=True, even_rows=True, align=True)
+            for i in range(harmony_onion.COUNT):
+                cell = grid.row(align=True)
+                cell.active = getattr(s, en)[i]
+                cell.prop(s, op, index=i, text="", slider=True)
 
         row = layout.row(align=True)
-        row.prop(s, "line_width", text="Line Width")
+        row.prop(s, "color_mode", text="")
+        if s.color_mode == "TINT":
+            row.prop(s, "tint", text="Tint", slider=True)
+        row = layout.row(align=True)
+        row.prop(s, "thickness", text="Thickness", slider=True)
+        row.prop(s, "show_fills", text="Fills", toggle=True)
         row.operator("anim2d.hd_reset", text="Reset", icon="LOOP_BACK")
 
 
@@ -245,70 +416,6 @@ class ANIM2D_PT_onion(_Panel, bpy.types.Panel):
             row.operator("anim2d.onion_preset", text=label).preset = key
 
 
-class ANIM2D_PT_shift_trace(_Panel, bpy.types.Panel):
-    bl_label = "Shift & Trace"
-    bl_idname = "ANIM2D_PT_shift_trace"
-
-    @classmethod
-    def poll(cls, context):
-        return _is_gp(context)
-
-    def draw_header(self, context):
-        self.layout.prop(context.scene.anim2d_shift_trace, "enabled", text="")
-
-    def draw(self, context):
-        from . import shift_trace
-
-        layout = self.layout
-        st = context.scene.anim2d_shift_trace
-        layout.active = st.enabled
-
-        if shift_trace.overlay_error:
-            box = layout.box()
-            box.alert = True
-            box.label(text="Overlay failed (see console):", icon="ERROR")
-            box.label(text=shift_trace.overlay_error[:60])
-
-        col = layout.column(align=True)
-        col.prop(st, "reference", expand=True)
-        if st.reference == "CUSTOM":
-            col.prop(st, "custom_frame")
-        layout.prop(st, "layers", text="")
-
-        row = layout.row(align=True)
-        for mode, label, icon in (
-            ("MOVE", "Move", "ORIENTATION_GLOBAL"),
-            ("ROTATE", "Rotate", "DRIVER_ROTATIONAL_DIFFERENCE"),
-            ("SCALE", "Scale", "FULLSCREEN_ENTER"),
-        ):
-            row.operator("anim2d.shift_trace_transform", text=label, icon=icon).mode = mode
-
-        col = layout.column(align=True)
-        col.prop(st, "offset", index=0, text="Offset X")
-        col.prop(st, "offset", index=1, text="Offset Z")
-        col.prop(st, "rotation")
-        col.prop(st, "scale")
-
-        row = layout.row(align=True)
-        for icon, dx, dz in (
-            ("TRIA_LEFT", -1, 0),
-            ("TRIA_UP", 0, 1),
-            ("TRIA_DOWN", 0, -1),
-            ("TRIA_RIGHT", 1, 0),
-        ):
-            op = row.operator("anim2d.shift_trace_nudge", text="", icon=icon)
-            op.dx = dx
-            op.dz = dz
-        row.operator("anim2d.shift_trace_reset", text="Reset", icon="LOOP_BACK")
-        layout.prop(st, "nudge_step")
-        layout.operator("anim2d.shift_trace_apply", icon="IMPORT")
-
-        col = layout.column(align=True)
-        col.prop(st, "color", text="")
-        col.prop(st, "opacity")
-        col.prop(st, "line_width")
-
-
 class ANIM2D_PT_gptools(_Panel, bpy.types.Panel):
     """What the separate Grease Pencil Tools extension adds to this workflow.
 
@@ -384,10 +491,13 @@ class ANIM2D_PT_display(_Panel, bpy.types.Panel):
 classes = (
     ANIM2D_PT_setup,
     ANIM2D_PT_timing,
+    ANIM2D_PT_flipping,
+    ANIM2D_PT_peg,
+    ANIM2D_PT_quick_edit,
+    ANIM2D_PT_view_tools,
     ANIM2D_PT_layers,
     ANIM2D_PT_harmony_onion,
     ANIM2D_PT_onion,
-    ANIM2D_PT_shift_trace,
     ANIM2D_PT_gptools,
     ANIM2D_PT_display,
 )
@@ -402,20 +512,61 @@ _SHORTCUTS = (
     ("anim2d.insert_time", "UP_ARROW", _CA, {}),
     ("anim2d.remove_time", "DOWN_ARROW", _CA, {}),
     ("anim2d.flip_canvas", "F", _CA, {}),
+    ("anim2d.quick_edit", "Q", _CA, {}),
+    # Flipping (K / B / I filters)
+    ("anim2d.flip_step", "COMMA", _CA, {"mode": "PREV"}),
+    ("anim2d.flip_step", "PERIOD", _CA, {"mode": "NEXT"}),
+    ("anim2d.flip_play", "P", _CA, {}),
     # Onion skin
     ("anim2d.hd_toggle", "O", _CA, {}),
     ("anim2d.light_table", "L", _CA, {}),
-    # Shift & Trace
-    ("anim2d.shift_trace_toggle", "T", _CA, {}),
-    ("anim2d.shift_trace_apply", "A", _CA, {}),
-    ("anim2d.shift_trace_transform", "G", _CA, {"mode": "MOVE"}),
-    ("anim2d.shift_trace_transform", "R", _CA, {"mode": "ROTATE"}),
-    ("anim2d.shift_trace_transform", "S", _CA, {"mode": "SCALE"}),
-    ("anim2d.shift_trace_nudge", "LEFT_ARROW", _AS, {"dx": -1, "dz": 0}),
-    ("anim2d.shift_trace_nudge", "RIGHT_ARROW", _AS, {"dx": 1, "dz": 0}),
-    ("anim2d.shift_trace_nudge", "UP_ARROW", _AS, {"dx": 0, "dz": 1}),
-    ("anim2d.shift_trace_nudge", "DOWN_ARROW", _AS, {"dx": 0, "dz": -1}),
+    # Pick by clicking a stroke
+    ("anim2d.pick_layer", "LEFTMOUSE", {"alt": True}, {}),
+    ("anim2d.pick_object", "LEFTMOUSE", {"ctrl": True, "shift": True}, {}),
 )
+
+
+def _header_draw(self, context):
+    """Compact horizontal strip in the Timeline / Dope Sheet header, close to Harmony's bar."""
+    if not _is_gp(context):
+        return
+    layout = self.layout
+    flip = context.scene.anim2d_flip
+    onion = context.scene.anim2d_honion
+    layout.separator()
+    row = layout.row(align=True)
+    row.prop(onion, "enabled", text="Onion", toggle=True)
+    row.separator()
+    row.prop(flip, "show_key", text="K", toggle=True)
+    row.prop(flip, "show_breakdown", text="B", toggle=True)
+    row.prop(flip, "show_inbetween", text="I", toggle=True)
+    row.operator("anim2d.flip_step", text="", icon="TRIA_LEFT").mode = "PREV"
+    row.operator("anim2d.flip_step", text="", icon="TRIA_RIGHT").mode = "NEXT"
+    row.operator("anim2d.flip_play", text="Flip", icon="PLAY")
+
+
+_HEADERS = ("TIME_HT_editor_buttons", "DOPESHEET_HT_editor_buttons")
+_headers_added = []
+
+
+def register_headers():
+    for name in _HEADERS:
+        cls = getattr(bpy.types, name, None)
+        if cls is not None:
+            try:
+                cls.append(_header_draw)
+                _headers_added.append(cls)
+            except Exception:
+                pass
+
+
+def unregister_headers():
+    for cls in _headers_added:
+        try:
+            cls.remove(_header_draw)
+        except Exception:
+            pass
+    _headers_added.clear()
 
 
 def register_keymaps():

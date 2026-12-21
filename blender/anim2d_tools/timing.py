@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Monigotes Estudio 2.0 <info@monigotestudio.com>
 """Timing helpers for frame-by-frame work on Grease Pencil layers."""
 
 import bpy

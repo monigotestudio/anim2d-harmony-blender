@@ -8,8 +8,8 @@ One button inside Harmony: pick the layer in a dialog and the script creates the
 
 <!-- Add a GIF or short video here: it is the single most useful thing on this page. -->
 
-Tested on: Harmony Premium 25.2 (macOS) and Blender 5.3.
-**The Windows installer has not been tested yet.** If you try it, please report back in an issue.
+Tested on: Harmony Premium 25.2 (macOS) and Harmony Premium 24 (Windows 11), both with Blender 5.3.
+The scripts work on Windows; **the PowerShell installer itself has not been tested yet** (install manually if it fails, see below). Please report back in an issue.
 
 License: **GPL-3.0-or-later** (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)).
 
@@ -61,8 +61,10 @@ anim2d-harmony-blender/
 3. The installer finds Harmony's scripts folder and the Harmony and Blender apps, copies the scripts, icons and importer, writes the paths into the scripts and adds the 4 buttons to `buttonlist.xml` without touching your existing ones.
 4. Restart Harmony.
 
-### Windows (untested)
+### Windows
 Right-click `install_windows.ps1` → *Run with PowerShell*. If PowerShell blocks it: `Set-ExecutionPolicy -Scope Process Bypass`, then run it again.
+It picks the Harmony that matches the scripts folder you choose (`2400-scripts` → Harmony 24) and the newest Blender.
+On Windows the scripts start Harmony (`-batch`) and Blender through a small `.bat` written to your `%TEMP%` folder, because Harmony's `Process2` does not quote paths with spaces (Blender then reports *"The file is not a valid Blender file"*). Nothing to configure.
 
 ### Manual
 1. Copy into Harmony's scripts folder (`…/Toon Boom Harmony Premium/2500-scripts/`): the 4 `.js` files from `harmony/`, `buttonlist.xml` (or add its 4 lines to yours), the `script-icons/` folder and `blender/harmony_gp_import.py`.
@@ -107,6 +109,8 @@ Known limits of this path: the camera's lateral/vertical motion is still offset 
 ## Known issues
 
 - *"Cannot create the folder for element…" when saving*: Harmony cannot write inside the scene folder (seen with scenes in Downloads). Move the scene elsewhere.
+- *Blender opens and says "not a valid Blender file"* (Windows): make sure you are on version 0.2.0 or later of the scripts and that you **restarted Harmony** after copying them (Harmony keeps scripts in memory).
+- *The buttons do not appear*: enable *Windows → Toolbars → Scripts* and restart Harmony. Each Harmony version has its own folder (`2400-scripts` for 24, `2500-scripts` for 25).
 - *No new SVGs in `frames`*: check *Windows → Message Log* for `[Anim2D]` lines and that `harmonyBin` points to the right executable.
 - *Your old Write node also renders*: `-batch` renders every enabled Write node. Disable the ones you don't want.
 - The script **saves the scene** before rendering.

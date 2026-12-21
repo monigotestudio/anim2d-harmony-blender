@@ -14,6 +14,16 @@ The optional `anim2d_tools` extension can work alongside
 [Grease Pencil Tools](https://extensions.blender.org/add-ons/grease-pencil-tools/)
 by Samuel Bernou and contributors (GPL-3.0-or-later). None of its code is included.
 
+### Grease Pencil Shift & Trace
+`blender/anim2d_tools/shift_and_trace.py` is the "Grease Pencil Shift & Trace" extension 5.2.10
+(GPL-3.0-or-later; manifest maintainer "Shift and Trace"), included with a few integration changes
+described in the file header (panels in the "2D Anim" tab, K/B/I filter, registration from `__init__.py`).
+
+### Blender SPA
+The Peg, Flipping, Quick Edit and layer-picking features follow ideas described in the public
+[Blender SPA user documentation](https://the-spa-studios.github.io/blender-spa-userdoc/).
+No code from Blender SPA is included.
+
 ## Trademarks
 "Toon Boom" and "Harmony" are trademarks of Toon Boom Animation Inc. "Blender" is a
 trademark of the Blender Foundation. This project is not affiliated with or endorsed

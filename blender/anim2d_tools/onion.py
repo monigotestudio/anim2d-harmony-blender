@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Monigotes Estudio 2.0 <info@monigotestudio.com>
 """Onion skin controls, laid out like the Toon Boom Harmony onion skin bar.
 
 Harmony's bar has: an on/off button, "reduce one" / "add one" buttons for the

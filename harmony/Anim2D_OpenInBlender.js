@@ -5,6 +5,36 @@
  * (un objeto por capa exportada con Anim2D_ExportSetup.js).
  * Ejecutalo DESPUES de renderizar los nodos de escritura. */
 
+
+// Windows: Process2 no pasa bien las rutas con espacios (Blender recibia los trozos como archivos:
+// "not a valid Blender file"). Aqui se escribe un .bat con la linea de comandos entre comillas y se
+// ejecuta ese .bat (ruta sin espacios). En Mac/Linux se llama a Process2 directamente como siempre.
+function a2dIsWindows() {
+    var os = "";
+    try { os = String(System.getenv("OS")); } catch (e) { os = ""; }
+    return os.indexOf("Windows") === 0;
+}
+function a2dBat(bin, args, detach, name) {
+    var tmp = "C:/Windows/Temp", t, i, line, f, p;
+    try { t = String(System.getenv("TEMP")); if (t && t !== "undefined") { tmp = t.replace(/\\/g, "/"); } } catch (e) { }
+    p = tmp + "/" + name + ".bat";
+    line = (detach ? 'start "" ' : "") + '"' + String(bin).replace(/\//g, "\\") + '"';
+    for (i = 0; i < args.length; i++) { line += ' "' + String(args[i]).replace(/\//g, "\\") + '"'; }
+    f = new File(p);
+    f.open(FileAccess.WriteOnly);
+    f.write("@echo off\r\n" + line + "\r\n");
+    f.close();
+    MessageLog.trace("[Anim2D] " + p + ": " + line);
+    return new Process2("cmd.exe", "/c", p);
+}
+function a2dProc(bin, args, detach, name) {
+    if (a2dIsWindows()) { return a2dBat(bin, args, detach, name); }
+    if (args.length === 2) { return new Process2(bin, args[0], args[1]); }
+    if (args.length === 4) { return new Process2(bin, args[0], args[1], args[2], args[3]); }
+    if (args.length === 5) { return new Process2(bin, args[0], args[1], args[2], args[3], args[4]); }
+    return new Process2(bin, args[0], args[1], args[2], args[3], args[4], args[5]);
+}
+
 var A2D_BLENDER = {
     blender: "__BLENDER_BIN__",
     importer: "__IMPORTER__",
@@ -28,7 +58,7 @@ function Anim2D_OpenInBlender() {
             return;
         }
         MessageLog.trace("[Anim2D] Abriendo Blender con " + folder);
-        var p = new Process2(A2D_BLENDER.blender, "--python", A2D_BLENDER.importer, "--", folder);
+        var p = a2dProc(A2D_BLENDER.blender, ["--python", A2D_BLENDER.importer, "--", folder], true, "anim2d_blender");
         var rc = p.launchAndDetach();
         MessageLog.trace("[Anim2D] launchAndDetach = " + rc);
     } catch (e) {

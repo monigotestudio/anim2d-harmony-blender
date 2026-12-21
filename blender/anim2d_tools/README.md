@@ -8,7 +8,7 @@ documentation. It contains no code from Blender SPA.
 ## Install
 
 Edit > Preferences > Get Extensions > top-right arrow > Install from Disk,
-then choose `anim2d_tools-0.6.0.zip`.
+then choose `anim2d_tools-0.11.0.zip`.
 
 The tools live in the 3D Viewport sidebar (press N), tab **2D Anim**.
 
@@ -18,13 +18,28 @@ The tools live in the 3D Viewport sidebar (press N), tab **2D Anim**.
   view transform, orthographic camera, auto key, canvas object in Draw mode).
 - **Timing**: copy or blank drawing to the next frame, insert / remove time
   (shifts later drawings, skips locked layers), previous / next key, flip canvas.
+- **Flipping**: step or flip through drawings by kind, like Harmony's K / B / I
+  filters. Switch on any of **K** (key), **B** (breakdown), **I** (in-between;
+  in Blender this is every drawing that is not a key or breakdown). **Prev** /
+  **Next** jump to the nearest drawing of those kinds (Ctrl+Alt+, and
+  Ctrl+Alt+.), the end buttons go to the first / last, and **Flip**
+  (Ctrl+Alt+P) plays only those drawings at the fps you set, looping if the
+  loop button is on; Esc, right click or Enter stops it. **Layers** makes it
+  visit the drawings of all visible layers instead of the active one. **Mark as K / B / I**
+  sets the kind of the current drawing (or of the drawings selected in the Dope
+  Sheet); I uses Blender's *Moving Hold* type, which the Dope Sheet draws small
+  and grey. You can also set any type yourself in the Dope Sheet (R).
+  Browsing only changes the current frame.
+- **Horizontal layout**: the Onion Skin panel now lays the 10 + 10 buttons out in
+  rows (a row of numbered buttons with a row of opacity sliders under it, for the
+  drawings before and for those after), and the Timeline / Dope Sheet header gets
+  a compact strip with Onion, K B I, Prev / Next and Flip, like Harmony's bar.
+  Vertical sliders do not exist in Blender, so the sliders are thin horizontal ones.
 - **Layers**: layer rows with onion / hide / lock toggles.
 - **Onion Skin**: ghosts with a switch and an opacity for each drawing, like
   the Toon Boom Harmony onion skin panel (see below). Blender's own onion skin
   settings stay available in a collapsed sub-panel.
-- **Shift & Trace**: see a reference drawing moved, rotated and scaled so you
-  can trace over it. Non-destructive: it is only an overlay, nothing in your
-  drawings changes, and turning it off or pressing Reset puts it back.
+- **Shift & Trace**: movable, rotatable, scalable reference with a transform box (see below).
 - **Dope Sheet**: larger keys, brighter grid and Grease Pencil view; restorable.
 - **Grease Pencil Tools** (optional, separate extension): its panel is shown in
   this same tab, with a panel for what it adds to this workflow (see below).
@@ -55,8 +70,10 @@ the ghosts are not drawn twice.
   button turns that ghost on or off and the slider next to it sets its opacity.
   Harmony lays these out as columns with vertical sliders; Blender panels have
   no vertical sliders, so the grid is turned 90 degrees.
-- The ghosts are outlines only (no fills), and single-point strokes are not
-  shown.
+- Ghosts are drawn like Shift & Trace draws its references: real stroke thickness, fills, and
+  Bezier / Catmull-Rom / NURBS curves. **Colour** can be *Tint* (drawing colours tinted red / green,
+  with an amount), *Material* (real colours) or *Flat*; **Thickness** scales the strokes and **Fills**
+  turns the fills on or off.
 
 ### Blender's own onion skin
 
@@ -115,6 +132,56 @@ Two flip buttons: **Flip Canvas** (this add-on) mirrors the *view* only, while
 it also mirrors renders until you flip it back. If Flip Canvas does not work
 for you, use Camera Mirror Flip.
 
+## Save Rotation at start-up
+
+Grease Pencil Tools' **Save Rotation** keeps the scene camera's angle so **Restore Rotation** can
+return to it after you rotate the canvas. This add-on does that for you: a moment after Blender
+starts or a file is opened, it stores the camera's rotation in the same custom property
+(`stored_rotation` on the camera), so you never have to remember. An angle you saved yourself is
+never replaced, and **Set Up 2D Scene** stores the new camera angle. Turn it off in this add-on's
+preferences ("Save the camera rotation at start-up").
+
+## Peg (keyable 2D transform of a layer)
+
+Panel "Peg" in the 2D Anim tab, like a Harmony peg on a drawing layer. It drives
+the layer's own transform, so keys appear in the dopesheet and graph editor and
+render without the add-on. Written from scratch; the idea comes from the peg
+system described in the Blender SPA documentation (no SPA code is used).
+
+- Position (X, Z), rotation and uniform scale of the active layer.
+- Pivot per layer (stored in the object as `anim2d_pegs`): rotating or scaling
+  keeps the pivot fixed. "To 3D cursor" places it without moving the drawing.
+- Key / Delete key insert or remove keys for the selected layers (or the active
+  one) at the current frame. Reset returns to neutral without keying.
+- Works in the object's XZ plane (the default front-view canvas); rotation turns
+  around Y.
+
+### Pegs with hierarchy
+
+A peg is an Empty created at the origin of the drawing object (+ in the "Pegs"
+box). Per row: link the active layer to it (click again to unlink), select it
+(then G / R / S or the gizmo), key / delete key, choose its parent peg, hide its
+symbol, remove it. A new peg becomes a child of the selected peg, so transforms
+pass down; loops are refused. The panel stays available while a peg is
+selected. Not included: muting a peg's animation.
+
+## Quick Edit
+
+Toggle with the button or Ctrl+Alt+Q. It puts Grease Pencil in Edit mode with
+whole-stroke selection, the lasso tool (Shift adds, Ctrl subtracts) and the
+move / rotate / scale gizmos on; toggling again returns to the previous mode and
+tool. Buttons: select all / none / invert, copy, paste, duplicate, delete,
+flip H / V, skew, move to layer, pivot choice and "3D cursor to selection". It
+relies on Blender's own Edit-mode operators, so a command that this Blender
+version does not have shows a warning instead of failing.
+
+## Layers in the viewport
+
+- Alt+click: the layer whose stroke is under the cursor becomes active.
+- Ctrl+Shift+click: the same across drawing objects (also makes the object active).
+- Fade inactive: switches Blender's own overlay options for inactive layers and
+  objects (only the options that exist in your Blender are shown).
+
 ## Flip Canvas
 
 Mirrors the view horizontally. Blender describes this flip as flipping *the
@@ -124,34 +191,21 @@ pressed while the view is flipped. Shortcut: Ctrl+Alt+F.
 
 ## Shift & Trace
 
-1. Select your Grease Pencil object and tick **Shift & Trace** in the panel
-   (or press Ctrl+Alt+T).
-2. Choose the reference drawing:
-   - **Previous**: the last drawing before the current frame (default).
-   - **Current**: the drawing shown at the current frame.
-   - **Custom**: the drawing at a fixed frame, whatever the playhead does.
-3. Choose **Active Layer** or **All Layers** (visible ones).
-4. Move / Rotate / Scale it with the mouse (buttons or Ctrl+Alt+G / R / S).
-   Click or Enter confirms, Esc or right click cancels. The canvas has to be
-   seen from the front or through the camera.
-5. Fine tune with the numeric fields or nudge with Alt+Shift+Arrows.
-6. Draw over the orange reference. Untick the checkbox or press Reset when done.
+Included from the extension **Grease Pencil Shift & Trace 5.2.10** (GPL-3.0-or-later; see the
+header of `shift_and_trace.py` for what was changed). Its panels are at the bottom of the
+**2D Anim** tab. Do not install the separate extension as well.
 
-Rotation and scale pivot around the centre of the reference's bounding box.
+1. Tick Shift & Trace in its panel.
+2. Choose the reference drawing with the - and + buttons (Alt+1 / Alt+2 pick previous / next).
+3. Press Transform: drag inside to move, on the squares to scale, outside a corner to rotate.
+4. Alt+T switches to Draw mode so you can draw with the reference in place.
 
-### Apply to Current Frame
+**K / B / I** in the Referencias box choose which kinds of drawing the - and + buttons may pick as
+reference (key, breakdown, in-between), the same filters as the onion skin. A reference set by hand
+with an exact frame number ignores them.
 
-Instead of tracing by hand you can copy the shifted reference into your
-drawing: **Apply to Current Frame** (or Ctrl+Alt+A).
-
-- The reference strokes are added, with the transform applied, to the drawing
-  at the current frame. A keyframe is created there if there is none.
-- Line weight follows the scale (radius is multiplied by it); opacity, material,
-  colours and cyclic strokes are copied as they are.
-- It adds strokes; it never replaces what is already drawn. Use Undo to revert.
-- With **All Layers**, each layer is copied into its own drawing at the current
-  frame.
-- Locked layers are skipped, and it refuses to copy a drawing onto itself.
+It handles fills, Bezier / Catmull-Rom / NURBS curves, copy to the other drawing, reset, front
+view and a diagnostic report. Its shortcuts can be changed in Preferences > Keymap.
 
 ## Shortcuts (3D Viewport)
 
@@ -164,10 +218,6 @@ drawing: **Apply to Current Frame** (or Ctrl+Alt+A).
 | Ctrl+Alt+F | Flip canvas |
 | Ctrl+Alt+O | Toggle the Harmony-style onion skin |
 | Ctrl+Alt+L | Toggle light table |
-| Ctrl+Alt+T | Toggle Shift & Trace |
-| Ctrl+Alt+G / R / S | Shift & Trace move / rotate / scale |
-| Ctrl+Alt+A | Shift & Trace: apply to current frame |
-| Alt+Shift+Arrows | Nudge the shifted reference |
 
 ## Known limits
 
@@ -175,7 +225,5 @@ drawing: **Apply to Current Frame** (or Ctrl+Alt+A).
   "readable" option is modest.
 - The layer list is drawn by hand because the layer collection has no active
   index in the 5.x API.
-- Shift & Trace draws the reference as outlines (no fills), and single-point
-  strokes are not shown.
 - If the overlay cannot be drawn, the panel shows the error and the tool turns
   itself off for the rest of the session instead of flooding the console.

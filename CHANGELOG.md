@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- **Windows**: Harmony and Blender are launched through a small `.bat` in `%TEMP%` (Harmony's `Process2` does not quote paths with spaces, so Blender received pieces of the path as files: "The file is not a valid Blender file"). Mac/Linux behaviour is unchanged. Tested on Harmony 24 + Blender 5.3 (Windows 11).
+- `install_windows.ps1`: picks the Harmony version that matches the chosen scripts folder and writes the scripts as UTF-8 without BOM.
+- Extension **2D Animation Tools 0.14.0** (was 0.6.0): Flipping box (K/B/I filters, Mark as), horizontal onion-skin controls and header strip, Harmony-style onion drawing, Shift & Trace included (GPL-3.0-or-later, see NOTICE), Peg panel with pegs that hang from other pegs, Quick Edit (lasso + transform), Alt+click layer picking and fade of inactive layers, automatic Save Rotation for Grease Pencil Tools. Not tested inside Blender yet beyond the logic; please report problems.
+
 ## 0.1.0 — first public release
 
 - Harmony: `Anim2D_ExportSetup`, `Anim2D_OpenInBlender`, `Anim2D_ExportRemove` buttons; experimental `Anim2D_ExportDrawings`.

@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Monigotes Estudio 2.0 <info@monigotestudio.com>
 """Make the Dope Sheet easier to read for hand-drawn timing."""
 
 import bpy

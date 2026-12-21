@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Monigotes Estudio 2.0 <info@monigotestudio.com>
 """One-click 2D animation scene: canvas object, camera, onion skin, auto key."""
 
 import math
@@ -7,6 +6,7 @@ import math
 import bpy
 from bpy.props import BoolProperty, FloatProperty, IntProperty
 
+from . import gptools_bridge as bridge
 from . import onion
 
 
@@ -93,6 +93,7 @@ class ANIM2D_OT_setup_scene(bpy.types.Operator):
 
         _ensure_white_background(scene)
         _ensure_camera(scene, self.ortho_scale)
+        bridge.store_camera_rotation(scene, overwrite=True)   # new home angle for Restore Rotation
 
         canvas = None
         if self.add_canvas:

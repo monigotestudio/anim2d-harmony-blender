@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Monigotes Estudio 2.0 <info@monigotestudio.com>
 """Integration with the separate "Grease Pencil Tools" extension.
 
 Grease Pencil Tools (by Samuel Bernou and contributors, GPL-3.0-or-later,
@@ -149,6 +148,59 @@ def _on_auto_move(self, context):
         restore_panel(self)
 
 
+# --------------------------------------------------------------------------
+# Save Rotation at start-up
+# --------------------------------------------------------------------------
+# Grease Pencil Tools' "Save Rotation" (operator view3d.rotate_canvas_set) keeps
+# the scene camera's rotation_euler in the camera custom property
+# "stored_rotation"; "Restore Rotation" (view3d.rotate_canvas_reset) puts it back.
+# The operator only runs in camera view, so the same value is stored directly here.
+
+STORED_PROP = "stored_rotation"
+
+
+def store_camera_rotation(scene, overwrite=False):
+    """Save the scene camera's rotation as GP Tools does. True if it was saved.
+
+    By default an angle the user already saved is never replaced.
+    """
+    cam = getattr(scene, "camera", None)
+    if cam is None:
+        return False
+    if STORED_PROP in cam and not overwrite:
+        return False
+    cam[STORED_PROP] = tuple(float(v) for v in cam.rotation_euler)
+    try:
+        cam.id_properties_ui(STORED_PROP).update(
+            description="Rotation stored by Save Rotation", subtype="EULER"
+        )
+    except Exception:
+        pass
+    return True
+
+
+def _auto_save_enabled():
+    mine = our_prefs()
+    return mine is None or getattr(mine, "auto_save_rotation", True)
+
+
+def _auto_save_now():
+    if not _auto_save_enabled():
+        return None
+    try:
+        for scene in bpy.data.scenes:
+            store_camera_rotation(scene)
+    except Exception as exc:  # never get in the way of loading a file
+        print("[2D Animation Tools] could not save the camera rotation:", exc)
+    return None
+
+
+@bpy.app.handlers.persistent
+def _on_load_post(_dummy):
+    if not bpy.app.background:
+        bpy.app.timers.register(_auto_save_now, first_interval=0.5)
+
+
 class Anim2DPreferences(bpy.types.AddonPreferences):
     bl_idname = __package__
 
@@ -161,6 +213,15 @@ class Anim2DPreferences(bpy.types.AddonPreferences):
         default=True,
         update=_on_auto_move,
     )
+    auto_save_rotation: BoolProperty(
+        name="Save the camera rotation at start-up",
+        description=(
+            "When Blender starts or a file is opened, store the scene camera's rotation as "
+            "Grease Pencil Tools' Save Rotation does, so Restore Rotation always has an angle "
+            "to return to. An angle you saved yourself is never replaced"
+        ),
+        default=True,
+    )
     prev_category: StringProperty(
         name="Previous Category",
         description="Tab the other extension's panel was in before it was moved",
@@ -170,6 +231,7 @@ class Anim2DPreferences(bpy.types.AddonPreferences):
     def draw(self, context):
         layout = self.layout
         layout.prop(self, "auto_move")
+        layout.prop(self, "auto_save_rotation")
         found = find_gptools()
         if found is None:
             layout.label(text="Grease Pencil Tools is not installed.", icon="INFO")
@@ -239,11 +301,16 @@ def schedule_placement():
 
     _timer_fn = run
     bpy.app.timers.register(run, first_interval=1.0)
+    if _on_load_post not in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.append(_on_load_post)
+    bpy.app.timers.register(_auto_save_now, first_interval=1.5)   # Blender's own start-up scene
 
 
 def unregister_hooks():
     """Stop the start-up timer and give its panel back its own tab."""
     global _timer_fn
+    if _on_load_post in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.remove(_on_load_post)
     if _timer_fn is not None and bpy.app.timers.is_registered(_timer_fn):
         bpy.app.timers.unregister(_timer_fn)
     _timer_fn = None

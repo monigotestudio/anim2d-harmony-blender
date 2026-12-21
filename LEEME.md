@@ -6,8 +6,8 @@ Exporta capas de dibujo de **Toon Boom Harmony** como SVG y las monta en **Blend
 
 Con un botón dentro de Harmony: eliges la capa en un diálogo, y el script crea el Composite vectorial y el Write SVG, renderiza la carpeta `frames` y abre Blender con todo importado.
 
-Probado en: Harmony Premium 25.2 (macOS, interfaz en español) y Blender 5.3.
-**El instalador de Windows no se ha probado.** Si lo pruebas, cuéntanos qué tal en un issue.
+Probado en: Harmony Premium 25.2 (macOS, interfaz en español) y Harmony Premium 24 (Windows 11), los dos con Blender 5.3.
+Los scripts funcionan en Windows; **el instalador de PowerShell aún no está probado** (si falla, instala a mano, ver más abajo). Cuéntanos qué tal en un issue.
 
 Licencia: **GPL-3.0-or-later** (ver [LICENSE](LICENSE) y [NOTICE.md](NOTICE.md)).
 
@@ -21,7 +21,7 @@ anim2d-harmony-blender/
 ├── LICENSE, NOTICE.md        licencia GPL-3.0 y créditos de terceros
 ├── CHANGELOG.md              historial de versiones
 ├── install_mac.command       instalador para macOS
-├── install_windows.ps1       instalador para Windows (sin probar)
+├── install_windows.ps1       instalador para Windows (los scripts están probados; el instalador, no)
 ├── harmony/
 │   ├── Anim2D_ExportSetup.js     botón principal: diálogo + nodos + render + abrir Blender
 │   ├── Anim2D_ExportDrawings.js  (v1) dibujos en SVG por capa, para reconstruir el .blend
@@ -56,8 +56,9 @@ anim2d-harmony-blender/
    - añade los 4 botones a `buttonlist.xml` sin tocar los que ya tengas.
 4. Reinicia Harmony.
 
-### Windows (automática, sin probar)
+### Windows (automática)
 Clic derecho en `install_windows.ps1` → «Ejecutar con PowerShell». Hace lo mismo que el de macOS, con las carpetas `%APPDATA%\Toon Boom Animation\...` y `C:\Program Files\...`. Si PowerShell bloquea el script: `Set-ExecutionPolicy -Scope Process Bypass` y vuelve a ejecutarlo.
+Elige el Harmony que coincide con la carpeta de scripts (`2400-scripts` → Harmony 24) y el Blender más nuevo. En Windows los scripts lanzan Harmony (`-batch`) y Blender mediante un pequeño `.bat` escrito en tu carpeta `%TEMP%`, porque `Process2` de Harmony no pone comillas a las rutas con espacios (Blender avisaría «The file is not a valid Blender file»). No hay nada que configurar.
 
 ### Instalación manual
 1. Copia a la carpeta de scripts de Harmony (`…/Toon Boom Harmony Premium/2500-scripts/`):
@@ -147,6 +148,9 @@ El encuadre de Harmony en esta escena es de **16 × 9 campos** (1920×1080), la 
 Opciones del importador de Blender (panel del operador): escala (por defecto 10), «Respetar encuadre de Harmony», «Quitar marcas de pivote», «Preparar entorno 2D».
 
 ## 6. Problemas conocidos
+
+- **Blender se abre y dice «The file is not a valid Blender file»** (Windows): usa la versión 0.2.0 o posterior de los scripts y **reinicia Harmony** después de copiarlos (Harmony guarda los scripts en memoria).
+- **No aparecen los botones**: activa *Ventanas → Barras de herramientas → Scripts* y reinicia Harmony. Cada versión de Harmony tiene su carpeta (`2400-scripts` para la 24, `2500-scripts` para la 25).
 
 - **«No se puede crear la carpeta para el elemento…» al guardar**: Harmony no puede escribir dentro de la carpeta de la escena. Pasó con una escena en `Descargas`. Mueve la escena a otra ubicación (Escritorio, Documentos, un disco de trabajo).
 - **No salen SVG nuevos en `frames`**: mira Ventanas → Registro de mensajes y busca las líneas `[Anim2D]`. Comprueba que `harmonyBin` apunta al ejecutable correcto. Puedes renderizar a mano con Archivo → Renderizar nodos de escritura y luego usar el botón Anim2D_OpenInBlender.
