@@ -8,6 +8,8 @@ One button inside Harmony: pick the layer in a dialog and the script creates the
 
 ![Harmony / Blender equivalences: where each Harmony tool lives in Blender with the 2D Animation Tools extension](docs/images/equivalencias.png)
 
+![The 2D Animation Tools extension in Blender with the animation disc turning with the canvas](docs/images/animation-disc.png)
+
 <!-- A short GIF or video of the export button in action would go well here. -->
 
 Tested on: Harmony Premium 25.2 (macOS) and Harmony Premium 24 (Windows 11), both with Blender 5.3.

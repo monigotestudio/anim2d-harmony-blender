@@ -11,6 +11,8 @@ Los scripts y el instalador de Windows están probados. Si algo falla en tu equi
 
 ![Equivalencias Harmony / Blender: dónde está cada herramienta de Harmony en Blender con la extensión 2D Animation Tools](docs/images/equivalencias.png)
 
+![La extensión 2D Animation Tools en Blender con el disco de animación girando con el lienzo](docs/images/animation-disc.png)
+
 ### Los botones de Harmony
 
 | | Botón | Qué hace | Estado |
