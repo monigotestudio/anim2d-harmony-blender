@@ -210,9 +210,15 @@ class IMPORT_OT_harmony_frames(Operator, ImportHelper):
 
         for lname, files in sorted(groups.items()):
             master = self._make_master(context, lname, coll)
+            # Plano de dibujo XZ: Y siempre 0 (grease_pencil_add coloca el objeto en el cursor 3D y
+            # puede alinearlo con la vista, lo que dejaba Y distinto de cero)
+            master.rotation_euler = (0.0, 0.0, 0.0)
+            master.delta_location = (0.0, 0.0, 0.0)
             if frame_wh:
                 # origen del SVG = esquina superior izquierda: centrar el encuadre en el origen
                 master.location = (-frame_wh[0] / 2.0, 0.0, frame_wh[1] / 2.0)
+            else:
+                master.location = (0.0, 0.0, 0.0)
             layer = master.data.layers[0]
             prev_hash = None
             for num, path in files:
