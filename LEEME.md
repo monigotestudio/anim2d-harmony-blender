@@ -9,6 +9,20 @@ Con un botón dentro de Harmony: eliges la capa en un diálogo, y el script crea
 Probado en: Harmony Premium 25.2 (macOS, interfaz en español) y Harmony Premium 24 (Windows 11), los dos con Blender 5.3.
 Los scripts funcionan en Windows; **el instalador de PowerShell aún no está probado** (si falla, instala a mano, ver más abajo). Cuéntanos qué tal en un issue.
 
+![Equivalencias Harmony / Blender: dónde está cada herramienta de Harmony en Blender con la extensión 2D Animation Tools](docs/images/equivalencias.png)
+
+### Los botones de Harmony
+
+| | Botón | Qué hace | Estado |
+|---|---|---|---|
+| <img src="harmony/script-icons/Anim2D_ExportSetup.png" width="32" alt=""> | **Anim2D_ExportSetup** | Eliges capas, se renderizan en SVG y se abre Blender con todo importado. | Estable |
+| <img src="harmony/script-icons/Anim2D_ExportDrawings.png" width="32" alt=""> | **Anim2D_ExportDrawings** | Exporta todos los dibujos de la escena para reconstruirla entera en Blender desde el `.xstage`. | **Experimental** |
+| <img src="harmony/script-icons/Anim2D_OpenInBlender.png" width="32" alt=""> | **Anim2D_OpenInBlender** | Abre Blender con una carpeta `frames` ya renderizada. | Estable |
+| <img src="harmony/script-icons/Anim2D_ExportRemove.png" width="32" alt=""> | **Anim2D_ExportRemove** | Borra los nodos `A2D_` que creó la exportación. | Estable |
+
+> [!WARNING]
+> **La exportación de la escena completa todavía está incompleta.** Reconstruir la escena desde el `.xstage` funciona, pero el movimiento lateral y vertical de la cámara sale desplazado, los dibujos bitmap salen vacíos y las curvas, el sesgo, la rotación 3D y los efectos no se trasladan. Los detalles están en «Estado y límites», en el apartado 4b. La exportación por capas (`Anim2D_ExportSetup`) no tiene estas limitaciones.
+
 Licencia: **GPL-3.0-or-later** (ver [LICENSE](LICENSE) y [NOTICE.md](NOTICE.md)).
 
 ---
@@ -101,7 +115,7 @@ Blender → Edit → Preferences → Add-ons → «Install from Disk…» → `b
 ### Por qué cuadra la escala
 Harmony escribe cada SVG como el encuadre completo de la cámara (por ejemplo 304,8 × 171,45 mm). El importador lo coloca sin recentrar, a tamaño real y centrado en el origen, así que todos los dibujos caen en el mismo sitio sin necesidad de marcas de pivote. (Si algún día necesitas marcas de pivote, en `Anim2D_ExportSetup.js` se activan con `usePivots: true`.)
 
-## 4b. Reconstruir un .blend desde cero a partir del .xstage (v1, en desarrollo)
+## 4b. Reconstruir un .blend desde cero a partir del .xstage (experimental, incompleto)
 
 Segunda vía, independiente de la anterior. En vez de exportar fotogramas ya renderizados, lee la carta de rodaje real de la escena (`.xstage`) y los dibujos en vectores, y monta la escena en Blender.
 

@@ -6,7 +6,9 @@ Export drawing layers from **Toon Boom Harmony** as SVG and bring them into **Bl
 
 One button inside Harmony: pick the layer in a dialog and the script creates the vector Composite and the SVG Write node, renders the `frames` folder and opens Blender with everything imported.
 
-<!-- Add a GIF or short video here: it is the single most useful thing on this page. -->
+![Harmony / Blender equivalences: where each Harmony tool lives in Blender with the 2D Animation Tools extension](docs/images/equivalencias.png)
+
+<!-- A short GIF or video of the export button in action would go well here. -->
 
 Tested on: Harmony Premium 25.2 (macOS) and Harmony Premium 24 (Windows 11), both with Blender 5.3.
 The scripts work on Windows; **the PowerShell installer itself has not been tested yet** (install manually if it fails, see below). Please report back in an issue.
@@ -15,12 +17,32 @@ License: **GPL-3.0-or-later** (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)
 
 ---
 
+## The Harmony buttons
+
+| | Button | What it does | Status |
+|---|---|---|---|
+| <img src="harmony/script-icons/Anim2D_ExportSetup.png" width="32" alt=""> | **Anim2D_ExportSetup** | Pick layers, render them as SVG and open Blender with everything imported. | Stable |
+| <img src="harmony/script-icons/Anim2D_ExportDrawings.png" width="32" alt=""> | **Anim2D_ExportDrawings** | Export every drawing of the scene, to rebuild the whole scene in Blender from the `.xstage`. | **Experimental** |
+| <img src="harmony/script-icons/Anim2D_OpenInBlender.png" width="32" alt=""> | **Anim2D_OpenInBlender** | Open Blender with a `frames` folder you already rendered. | Stable |
+| <img src="harmony/script-icons/Anim2D_ExportRemove.png" width="32" alt=""> | **Anim2D_ExportRemove** | Remove the `A2D_` nodes the export created. | Stable |
+
+> [!WARNING]
+> **Full scene export is still incomplete.** Rebuilding a whole scene from the `.xstage` (`Anim2D_ExportDrawings` + *File → Import → Harmony scene*) works, but:
+> - **the camera's lateral and vertical motion is offset** (size and zoom match): fix the framing by hand for now;
+> - layers with their own pegs may have the same offset (not yet checked);
+> - **bitmap drawings** (e.g. a `.psd` or `.png` background) come out empty: only vectors are exported;
+> - Bézier and velocity curves are interpolated linearly; skew, 3D rotation and effects are ignored;
+> - variable line width is approximated by its average;
+> - tested on one production scene (5 layers, 160 frames at 25 fps).
+>
+> The per-layer export (`Anim2D_ExportSetup`) does not have these limits. You can help fix the camera by sending the `calib.txt` from your scenes in an issue.
+
 ## Features
 
 - **Harmony → Blender in one click**: dialog to choose a layer, the current Node View selection or all drawing layers; renders and opens Blender.
 - **Correct scale and framing**: each SVG is the full camera frame, so drawings land in place with no pivot marks.
 - **One Grease Pencil object per layer**, one drawing per exposure change (holds are kept as a single drawing), Harmony's resolution and fps, a front orthographic camera fitted to the frame.
-- **Experimental: rebuild a `.blend` from the `.xstage`** — reads the real exposure sheet, peg and camera motion, stacking order and audio.
+- **Experimental, still incomplete: rebuild a `.blend` from the `.xstage`** — reads the real exposure sheet, peg and camera motion, stacking order and audio.
 - **Optional Blender extension "2D Animation Tools"**: Harmony-style onion skin, timing tools (insert/remove time, copy/blank drawing to next frame), Shift & Trace, flip canvas, light table, 2D scene setup.
 
 ## Contents
@@ -104,7 +126,7 @@ Command line:
 blender -b --python harmony_scene_to_blend.py -- "/path/scene.xstage" "/path/anim2d_drawings" out.blend [--disabled]
 ```
 
-Known limits of this path: the camera's lateral/vertical motion is still offset (size and zoom match); bitmap drawings come out empty; Bézier/velocity curves are interpolated linearly; skew, 3D rotation and effects are ignored; variable line width is averaged. See LEEME.md §4b for details.
+This path is experimental: see the limits in [The Harmony buttons](#the-harmony-buttons). Details in LEEME.md §4b.
 
 ## Known issues
 
