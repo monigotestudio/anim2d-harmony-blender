@@ -8,6 +8,8 @@ Exporta capas de dibujo de **Toon Boom Harmony** como SVG y las monta en **Blend
 
 Con un botón dentro de Harmony: eliges la capa en un diálogo, y el script crea el Composite vectorial y el Write SVG, renderiza la carpeta `frames` y abre Blender con todo importado.
 
+¿Solo tienes Harmony 22? Hay una [versión específica para Harmony 22](#versión-específica-para-harmony-22-windows).
+
 Probado en: Harmony Premium 25.2 (macOS, interfaz en español) y Harmony Premium 24 (Windows 11), los dos con Blender 5.3.
 Los scripts y el instalador de Windows están probados. Si algo falla en tu equipo, cuéntanoslo en un issue.
 
@@ -29,6 +31,23 @@ Licencia: **GPL-3.0-or-later** (ver [LICENSE](LICENSE) y [NOTICE.md](NOTICE.md))
 
 ---
 
+## Versión específica para Harmony 22 (Windows)
+
+Harmony 22 no tiene el nodo de escritura SVG, así que el botón principal no funciona ahí. Para los equipos que solo tienen Harmony 22 hay una **versión aparte, `Anim22`**, con archivos propios. No toca ni sustituye los scripts `Anim2D_*` de arriba.
+
+- Lee los dibujos vectoriales directamente con scripting (`Drawing.getData`) y escribe un SVG por dibujo; después Blender 5.x reconstruye la escena a partir del `.xstage` y esos SVG.
+- Dos botones en la barra de scripts de Harmony: **Anim22_Export** (un diálogo te deja elegir las capas, o todas, con barra de progreso y botón Cancelar) y **Anim22_Blender** (lo mismo y después crea un `.blend` junto a la escena y lo abre en Blender).
+- Solo se exportan capas de dibujo vectoriales. Las imágenes de fondo, los rellenos y los degradados **aún no** están resueltos.
+- Probado en Harmony 22 Premium + Blender 5.3 (Windows) con una escena real: 6 capas, 144 dibujos importados, el encuadre coincide con Harmony en el fotograma 1. No está verificado cómo se mueven las capas y la cámara a lo largo de la animación, y el instalador `install_windows_22.ps1` aún no se ha ejecutado en otro equipo (los scripts sí se probaron instalados a mano).
+
+Instalación (Windows): descomprime, abre PowerShell **en la carpeta descomprimida** y ejecuta:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install_windows_22.ps1
+```
+
+`-ExecutionPolicy Bypass` solo afecta a esta ejecución. El instalador copia los scripts a `...\Toon Boom Harmony Premium\2200-scripts` y busca el Blender más nuevo; reinicia Harmony 22 y activa la barra de scripts (Ventana > Barras de herramientas > Scripts). Archivos: `harmony/v22/` (scripts, iconos y `buttonlist.xml`), `blender/anim22_build.py`, `install_windows_22.ps1`.
+
 ## 1. Contenido del paquete
 
 ```
@@ -38,13 +57,15 @@ anim2d-harmony-blender/
 ├── CHANGELOG.md              historial de versiones
 ├── install_mac.command       instalador para macOS
 ├── install_windows.ps1       instalador para Windows
+├── install_windows_22.ps1    instalador para Harmony 22 (versión Anim22 aparte)
 ├── harmony/
 │   ├── Anim2D_ExportSetup.js     botón principal: diálogo + nodos + render + abrir Blender
 │   ├── Anim2D_ExportDrawings.js  (v1) dibujos en SVG por capa, para reconstruir el .blend
 │   ├── Anim2D_OpenInBlender.js   solo abre Blender con la carpeta frames ya renderizada
 │   ├── Anim2D_ExportRemove.js    quita los nodos y elementos A2D_ creados
 │   ├── buttonlist.xml            registra los 4 botones
-│   └── script-icons/*.png        iconos de los botones
+│   ├── script-icons/*.png        iconos de los botones
+│   └── v22/                      versión Anim22 para Harmony 22 (scripts, iconos y buttonlist propios)
 ├── blender/
 │   ├── harmony_gp_import.py      importador (add-on de Blender: carpeta frames y escena .xstage, todo en un archivo)
 │   ├── harmony_xstage.py         lector del .xstage (ya incluido en el add-on, para uso por terminal)
