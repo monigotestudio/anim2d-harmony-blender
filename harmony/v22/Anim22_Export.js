@@ -314,44 +314,128 @@ function a22xDrawingLayers() {
     return res;
 }
 
-function a22xExportLayer(n, base, last, stats) {
-    var col = node.linkedColumn(n, "DRAWING.ELEMENT");
-    var dir = base + "/" + a22xSafe(a22xElementFolder(n));
-    if (!a22xMkdirs(dir)) { a22xLog("AVISO: no se pudo crear " + dir); stats.failed++; return; }
-    var seen = {}, count = 0, f;
+/* Dibujos distintos que expone una capa (sin repetidos), en orden de aparicion */
+function a22xUniqueDrawings(n, last) {
+    var col = node.linkedColumn(n, "DRAWING.ELEMENT"), seen = {}, out = [], f, name;
     for (f = 1; f <= last; f++) {
-        var name = column.getEntry(col, 1, f);
+        name = column.getEntry(col, 1, f);
         if (!name || seen[name]) { continue; }
         seen[name] = true;
+        out.push({ name: name, frame: f });
+    }
+    return out;
+}
+
+/* Exporta una capa. `tick(texto)` se llama tras cada dibujo; si devuelve false el usuario ha cancelado. */
+function a22xExportLayer(n, base, last, stats, tick) {
+    var dir = base + "/" + a22xSafe(a22xElementFolder(n));
+    if (!a22xMkdirs(dir)) { a22xLog("AVISO: no se pudo crear " + dir); stats.failed++; return true; }
+    var list = a22xUniqueDrawings(n, last), count = 0, i, d;
+    for (i = 0; i < list.length; i++) {
+        d = list[i];
         try {
-            var data = Drawing.getData({ drawing: { node: n, frame: f } });
-            if (!data) { a22xLog("AVISO: sin datos " + node.getName(n) + " / " + name); stats.failed++; continue; }
-            a22xWriteText(dir + "/" + a22xSafe(name) + ".svg", a22xBuildSVG(data));
-            count++;
+            var data = Drawing.getData({ drawing: { node: n, frame: d.frame } });
+            if (!data) { a22xLog("AVISO: sin datos " + node.getName(n) + " / " + d.name); stats.failed++; }
+            else { a22xWriteText(dir + "/" + a22xSafe(d.name) + ".svg", a22xBuildSVG(data)); count++; }
         } catch (e) {
-            a22xLog("ERROR en " + node.getName(n) + " / " + name + ": " + e);
+            a22xLog("ERROR en " + node.getName(n) + " / " + d.name + ": " + e);
             stats.failed++;
         }
+        if (tick && tick(node.getName(n) + "  -  dibujo " + d.name) === false) { stats.total += count; return false; }
     }
     stats.total += count;
     a22xLog(node.getName(n) + ": " + count + " dibujos -> " + dir);
+    return true;
 }
 
-/* Exporta todos los dibujos; devuelve el numero de errores. No muestra mensajes. */
+/* ---------- dialogo de seleccion y barra de progreso ---------- */
+
+/* Pregunta que capas exportar. Devuelve la lista elegida, o null si se cancela. */
+function a22xChooseLayers(layers) {
+    var d = new Dialog(), i, boxes = [], all, last = frame.numberOf();
+    d.title = "Anim22 - Exportar capas a Blender";
+    d.okButtonText = "Exportar";
+    d.cancelButtonText = "Cancelar";
+    d.width = 420;
+    var lbl = new Label();
+    lbl.text = "Marca las capas de dibujo que quieres exportar:";
+    d.add(lbl);
+    all = new CheckBox();
+    all.text = "TODAS las capas (" + layers.length + ")";
+    all.checked = true;
+    d.add(all);
+    d.addSpace(6);
+    for (i = 0; i < layers.length; i++) {
+        var cb = new CheckBox();
+        cb.text = node.getName(layers[i]) + "   (" + a22xUniqueDrawings(layers[i], last).length + " dibujos)";
+        cb.checked = false;
+        d.add(cb);
+        boxes.push(cb);
+    }
+    var note = new Label();
+    note.text = "Si marcas 'TODAS' se ignoran las demas casillas.";
+    d.addSpace(6);
+    d.add(note);
+    if (!d.exec()) { return null; }
+    if (all.checked) { return layers; }
+    var sel = [];
+    for (i = 0; i < boxes.length; i++) { if (boxes[i].checked) { sel.push(layers[i]); } }
+    return sel;
+}
+
+function a22xProgress(total) {
+    var p = null;
+    try {
+        p = new QProgressDialog("\nPreparando...", "Cancelar", 0, Math.max(1, total));
+        p.windowTitle = "Anim22 - Exportando";
+        p.minimumWidth = 420;
+        p.modal = true;
+        p.autoReset = false;
+        p.autoClose = false;
+        p.minimumDuration = 0;
+        p.value = 0;
+        p.show();
+        QCoreApplication.processEvents();
+    } catch (e) { a22xLog("Sin barra de progreso: " + e); p = null; }
+    return p;
+}
+
+/* Exporta las capas elegidas con barra de progreso. Devuelve {total, failed, base, cancelled, layers} o null si se cancela el dialogo. */
 function Anim22_ExportRun(projectPath) {
     var base = projectPath + "/" + A22_DRAW.folder;
     if (!a22xMkdirs(base)) { throw "No se pudo crear la carpeta " + base; }
-    var layers = a22xDrawingLayers();
-    a22xCalib(base, layers);
-    var stats = { total: 0, failed: 0, base: base }, last = frame.numberOf(), i;
-    for (i = 0; i < layers.length; i++) { a22xExportLayer(layers[i], base, last, stats); }
+    var all = a22xDrawingLayers();
+    if (!all.length) { throw "No hay capas de dibujo en la escena."; }
+    var layers = a22xChooseLayers(all);
+    if (layers === null) { return null; }
+    if (!layers.length) { throw "No has marcado ninguna capa."; }
+    var last = frame.numberOf(), i, total = 0;
+    for (i = 0; i < layers.length; i++) { total += a22xUniqueDrawings(layers[i], last).length; }
+    a22xCalib(base, all);
+    var stats = { total: 0, failed: 0, base: base, cancelled: false, layers: layers.length };
+    var prog = a22xProgress(total), done = 0;
+    var tick = function (text) {
+        done++;
+        if (prog) {
+            prog.setLabelText("\n" + text + "\n" + done + " de " + total + "  (" + Math.round(100 * done / total) + " %)");
+            prog.value = done;
+            QCoreApplication.processEvents();
+            if (prog.wasCanceled) { return false; }
+        }
+        return true;
+    };
+    for (i = 0; i < layers.length; i++) {
+        if (!a22xExportLayer(layers[i], base, last, stats, tick)) { stats.cancelled = true; break; }
+    }
+    if (prog) { try { prog.close(); } catch (e) { } }
     return stats;
 }
 
 function Anim22_Export() {
     try {
         var st = Anim22_ExportRun(scene.currentProjectPath());
-        var msg = "Anim22: exportados " + st.total + " dibujos a\n" + st.base;
+        if (st === null) { return; }
+        var msg = (st.cancelled ? "Anim22: CANCELADO. Se exportaron " : "Anim22: exportados ") + st.total + " dibujos de " + st.layers + " capas a\n" + st.base;
         if (st.failed) { msg += "\n\n" + st.failed + " con errores: mira las lineas [Anim22] en el Registro de mensajes."; }
         MessageBox.information(msg);
     } catch (e) {
@@ -360,4 +444,4 @@ function Anim22_Export() {
     }
 }
 
-Anim22_Export();
+// La funcion Anim22_Export() la llama el boton de la barra de scripts (buttonlist.xml); no se autoejecuta.
