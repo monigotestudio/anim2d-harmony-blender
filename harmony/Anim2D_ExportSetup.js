@@ -78,18 +78,53 @@ function a2dFindXstage(projectPath) {
     return "";
 }
 
-function a2dBatchRenderAndOpen() {
+/* Barra de progreso (QProgressDialog). Si no esta disponible, no hace nada. */
+function a2dProgressOpen(total, firstLabel) {
+    var p = null;
+    try {
+        p = new QProgressDialog("\n" + firstLabel, "Cancelar", 0, Math.max(1, total));
+        p.windowTitle = "Anim2D - Exportando";
+        p.minimumWidth = 420;
+        p.modal = true;
+        p.autoReset = false;
+        p.autoClose = false;
+        p.minimumDuration = 0;
+        p.value = 0;
+        p.show();
+        QCoreApplication.processEvents();
+    } catch (e) { a2dLog("Sin barra de progreso: " + e); p = null; }
+    return p;
+}
+/* Avanza la barra y devuelve false si el usuario ha pulsado Cancelar. */
+function a2dProgressStep(p, done, total, label) {
+    if (!p) { return true; }
+    try {
+        p.setLabelText("\n" + label + "\n" + done + " de " + total + "  (" + Math.round(100 * done / Math.max(1, total)) + " %)");
+        p.value = done;
+        QCoreApplication.processEvents();
+        return !p.wasCanceled;
+    } catch (e) { return true; }
+}
+function a2dProgressClose(p) { if (p) { try { p.close(); } catch (e) { } } }
+
+function a2dBatchRenderAndOpen(prog, done, total) {
     var projectPath = scene.currentProjectPath();
+    a2dProgressStep(prog, done, total, "Guardando la escena...");
     a2dWriteSceneInfo(projectPath);
     if (!scene.saveAll()) { a2dLog("AVISO: scene.saveAll() devolvio false"); }
     var xstage = a2dFindXstage(projectPath);
     if (!xstage) { throw "No encuentro el .xstage en " + projectPath; }
     if (!new File(A2D.harmonyBin).exists) { throw "No encuentro Harmony en " + A2D.harmonyBin; }
     a2dLog("Render por lotes: " + xstage);
+    done++;
+    // El render lo hace otro Harmony en segundo plano y esta ventana no puede avanzar mientras tanto
+    a2dProgressStep(prog, done, total, "Renderizando los SVG (Harmony en segundo plano, puede tardar unos minutos)...");
     var p = a2dProc(A2D.harmonyBin, ["-batch", xstage], false, "anim2d_harmony_batch");
     var rc = p.launch();
     a2dLog("Render por lotes terminado (codigo " + rc + ")");
+    done++;
     if (A2D.openBlender) {
+        a2dProgressStep(prog, done, total, "Abriendo Blender...");
         if (!new File(A2D.blenderBin).exists) { throw "No encuentro Blender en " + A2D.blenderBin; }
         var b = a2dProc(A2D.blenderBin, ["--python", A2D.importer, "--", projectPath + "/frames"], true, "anim2d_blender");
         a2dLog("Abriendo Blender, launchAndDetach = " + b.launchAndDetach());
@@ -418,6 +453,7 @@ function a2dAskUser() {
 }
 
 function Anim2D_ExportSetup() {
+    var prog = null;
     try {
         var ask = a2dAskUser();
         if (!ask) { return; }
@@ -429,21 +465,32 @@ function Anim2D_ExportSetup() {
         A2D.openBlender = ask.render && ask.blender;
         var sel = ask.nodes;
         var last = a2dLastFrame();
+        var total = sel.length + (A2D.autoRender ? 2 : 0) + (A2D.openBlender ? 1 : 0);
+        prog = a2dProgressOpen(total, "Preparando capas...");
         scene.beginUndoRedoAccum("Anim2D: preparar exportacion");
-        var i, made = 0;
+        var i, made = 0, cancelled = false;
         for (i = 0; i < sel.length; i++) {
             if (a2dSetupLayer(sel[i], last)) { made++; }
+            if (!a2dProgressStep(prog, i + 1, total, "Preparada la capa " + a2dDisplayName(sel[i]))) { cancelled = true; break; }
+        }
+        if (cancelled) {
+            try { scene.cancelUndoRedoAccum(); } catch (e3) { scene.endUndoRedoAccum(); }
+            a2dProgressClose(prog);
+            MessageBox.information("Anim2D: cancelado. Se han deshecho los nodos creados.");
+            return;
         }
         scene.endUndoRedoAccum();
-        if (made === 0) { return; }
+        if (made === 0) { a2dProgressClose(prog); return; }
         if (A2D.autoRender) {
-            a2dBatchRenderAndOpen();
+            try { a2dBatchRenderAndOpen(prog, sel.length, total); } finally { a2dProgressClose(prog); }
         } else {
+            a2dProgressClose(prog);
             MessageBox.information("Preparada la exportacion de " + made + " capa(s).\n" +
                 "Ahora renderiza (Archivo > Renderizar nodos de escritura) y los SVG saldran en la carpeta frames.");
         }
     } catch (e) {
         try { scene.cancelUndoRedoAccum(); } catch (e2) { }
+        try { a2dProgressClose(prog); } catch (e4) { }
         a2dLog("ERROR: " + e);
         MessageBox.warning("Anim2D: " + e);
     }

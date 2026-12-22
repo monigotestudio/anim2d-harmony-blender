@@ -61,3 +61,4 @@
 ## Anim22 (Harmony 22)
 - Nuevos `Anim22_Export.js`, `Anim22_Blender.js`, `anim22_build.py` e `install_windows_22.ps1`; no cambian los scripts Anim2D_* existentes.
 - Anim22: dialogo para elegir capas (o todas), barra de progreso con Cancelar y contador de dibujos; los scripts ya no se autoejecutan (el boton los llamaba dos veces).
+- Anim2D_ExportSetup.js y Anim2D_ExportDrawings.js: barra de progreso con boton Cancelar (ExportDrawings: contador de dibujos; ExportSetup: preparacion de capas, guardado, render y apertura de Blender). Sin probar aun en Harmony 24/25.

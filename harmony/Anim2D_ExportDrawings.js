@@ -315,41 +315,87 @@ function a2dxDrawingLayers() {
     return res;
 }
 
-function a2dxExportLayer(n, base, last, stats) {
-    var col = node.linkedColumn(n, "DRAWING.ELEMENT");
-    var dir = base + "/" + a2dxSafe(a2dxElementFolder(n));
-    if (!a2dxMkdirs(dir)) { a2dxLog("AVISO: no se pudo crear " + dir); stats.failed++; return; }
-    var seen = {}, count = 0, f;
+/* Dibujos distintos que expone una capa (sin repetidos), en orden de aparicion */
+function a2dxUniqueDrawings(n, last) {
+    var col = node.linkedColumn(n, "DRAWING.ELEMENT"), seen = {}, out = [], f, name;
     for (f = 1; f <= last; f++) {
-        var name = column.getEntry(col, 1, f);
+        name = column.getEntry(col, 1, f);
         if (!name || seen[name]) { continue; }
         seen[name] = true;
+        out.push({ name: name, frame: f });
+    }
+    return out;
+}
+
+/* Exporta una capa. `tick(texto)` se llama tras cada dibujo; si devuelve false, el usuario ha cancelado. */
+function a2dxExportLayer(n, base, last, stats, tick) {
+    var dir = base + "/" + a2dxSafe(a2dxElementFolder(n));
+    if (!a2dxMkdirs(dir)) { a2dxLog("AVISO: no se pudo crear " + dir); stats.failed++; return true; }
+    var list = a2dxUniqueDrawings(n, last), count = 0, i, d;
+    for (i = 0; i < list.length; i++) {
+        d = list[i];
         try {
-            var data = Drawing.getData({ drawing: { node: n, frame: f } });
-            if (!data) { a2dxLog("AVISO: sin datos " + node.getName(n) + " / " + name); stats.failed++; continue; }
-            a2dxWriteText(dir + "/" + a2dxSafe(name) + ".svg", a2dxBuildSVG(data));
-            count++;
+            var data = Drawing.getData({ drawing: { node: n, frame: d.frame } });
+            if (!data) { a2dxLog("AVISO: sin datos " + node.getName(n) + " / " + d.name); stats.failed++; }
+            else { a2dxWriteText(dir + "/" + a2dxSafe(d.name) + ".svg", a2dxBuildSVG(data)); count++; }
         } catch (e) {
-            a2dxLog("ERROR en " + node.getName(n) + " / " + name + ": " + e);
+            a2dxLog("ERROR en " + node.getName(n) + " / " + d.name + ": " + e);
             stats.failed++;
         }
+        if (tick && tick(node.getName(n) + "  -  dibujo " + d.name) === false) { stats.total += count; return false; }
     }
     stats.total += count;
     a2dxLog(node.getName(n) + ": " + count + " dibujos -> " + dir);
+    return true;
+}
+
+/* Barra de progreso (QProgressDialog); si no esta disponible, se exporta igualmente sin barra. */
+function a2dxProgress(total) {
+    var p = null;
+    try {
+        p = new QProgressDialog("\nPreparando...", "Cancelar", 0, Math.max(1, total));
+        p.windowTitle = "Anim2D - Exportando dibujos";
+        p.minimumWidth = 420;
+        p.modal = true;
+        p.autoReset = false;
+        p.autoClose = false;
+        p.minimumDuration = 0;
+        p.value = 0;
+        p.show();
+        QCoreApplication.processEvents();
+    } catch (e) { a2dxLog("Sin barra de progreso: " + e); p = null; }
+    return p;
 }
 
 function Anim2D_ExportDrawings() {
+    var prog = null;
     try {
         var base = scene.currentProjectPath() + "/" + A2D_DRAW.folder;
         if (!a2dxMkdirs(base)) { throw "No se pudo crear la carpeta " + base; }
         var layers = a2dxDrawingLayers();
         a2dxCalib(base, layers);
-        var stats = { total: 0, failed: 0 }, last = frame.numberOf(), i;
-        for (i = 0; i < layers.length; i++) { a2dxExportLayer(layers[i], base, last, stats); }
-        var msg = "Anim2D: exportados " + stats.total + " dibujos a\n" + base;
+        var stats = { total: 0, failed: 0, cancelled: false }, last = frame.numberOf(), i, total = 0, done = 0;
+        for (i = 0; i < layers.length; i++) { total += a2dxUniqueDrawings(layers[i], last).length; }
+        prog = a2dxProgress(total);
+        var tick = function (text) {
+            done++;
+            if (prog) {
+                prog.setLabelText("\n" + text + "\n" + done + " de " + total + "  (" + Math.round(100 * done / Math.max(1, total)) + " %)");
+                prog.value = done;
+                QCoreApplication.processEvents();
+                if (prog.wasCanceled) { return false; }
+            }
+            return true;
+        };
+        for (i = 0; i < layers.length; i++) {
+            if (!a2dxExportLayer(layers[i], base, last, stats, tick)) { stats.cancelled = true; break; }
+        }
+        if (prog) { try { prog.close(); } catch (e0) { } }
+        var msg = (stats.cancelled ? "Anim2D: CANCELADO. Se exportaron " : "Anim2D: exportados ") + stats.total + " dibujos a\n" + base;
         if (stats.failed) { msg += "\n\n" + stats.failed + " con errores: mira las lineas [Anim2D] en el Registro de mensajes."; }
         MessageBox.information(msg);
     } catch (e) {
+        if (prog) { try { prog.close(); } catch (e1) { } }
         a2dxLog("ERROR: " + e);
         MessageBox.warning("Anim2D: " + e);
     }
