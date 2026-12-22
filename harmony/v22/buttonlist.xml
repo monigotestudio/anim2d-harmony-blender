@@ -1,0 +1,5 @@
+<!DOCTYPE Scripts>
+<Scripts>
+ <Script function="Anim22_Export" icon="Anim22_Export" file="Anim22_Export.js"/>
+ <Script function="Anim22_Blender" icon="Anim22_Blender" file="Anim22_Blender.js"/>
+</Scripts>

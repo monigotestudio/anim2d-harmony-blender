@@ -57,3 +57,6 @@
 - macOS installer; Windows installer (untested).
 - `Anim2D_ExportDrawings` rewritten from scratch (no Toon Boom sample code); calibration now finds the camera, its peg and sample layers in any scene; fills with holes use `evenodd`; coordinates rounded to 3 decimals; one failed drawing no longer stops the export.
 - Known: camera offset in the `.xstage` path.
+
+## Anim22 (Harmony 22)
+- Nuevos `Anim22_Export.js`, `Anim22_Blender.js`, `anim22_build.py` e `install_windows_22.ps1`; no cambian los scripts Anim2D_* existentes.

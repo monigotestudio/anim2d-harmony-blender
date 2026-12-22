@@ -65,3 +65,11 @@ rotación). Atajos listados en el panel de la extensión.
 6. Entorno «Harmony 2D» propio: prepararlo a mano, guardarlo en un `.blend` y añadirlo con Append (nunca por Python).
 7. Cuadrícula de 12 campos y zonas seguras sobre la cámara.
 8. Exportación V2 (3D con pegs): cámara y escala de Y aproximadas, degradados, bitmaps y cutter sin resolver.
+
+## Version para Harmony 22 (Anim22)
+
+PC del estudio con solo Harmony 22 (sin escritura SVG). Archivos propios, sin tocar los Anim2D_*:
+- `harmony/v22/Anim22_Export.js` (boton: exporta dibujos a `<escena>/anim2d_drawings`) y `Anim22_Blender.js` (exporta, construye el .blend con Blender en segundo plano y lo abre).
+- `blender/anim22_build.py` (usa `harmony_scene_to_blend.py` + `harmony_xstage.py`), `install_windows_22.ps1` (instala en `2200-scripts`).
+- Probado en Harmony 22 Premium + Blender 5.3.1 con la escena Sq08_06: 6 capas, 144 dibujos, 0 SVG que faltan; el personaje aparece en la vista de camara.
+- Sin comprobar: posicion/escala respecto a la camara de Harmony, rellenos/degradados, capas bitmap (el fondo no aparece).
