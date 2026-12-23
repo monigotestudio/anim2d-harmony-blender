@@ -18,6 +18,7 @@ from . import (
     dopesheet,
     flipping,
     gptools_bridge,
+    harmony_fit,
     harmony_onion,
     onion,
     peg,
@@ -43,6 +44,7 @@ _modules = (
     workspace,
     canvas_disc,
     dopesheet,
+    harmony_fit,
     harmony_onion,
     ui,
     shift_and_trace,   # after ui so its panels come last in the 2D Anim tab

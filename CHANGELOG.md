@@ -1,5 +1,11 @@
 # Changelog
 
+## Extension 0.18.0
+
+- **Fit Harmony Layers to Camera** (Scene panel): puts the Harmony Grease Pencil objects you appended into another scene in front of
+  that scene's camera (any lens/position), rotated to face it and scaled so the Harmony frame fills the camera frame. Options: distance,
+  fit width/height, follow camera or fixed in the world. Not tested in Blender yet (only compiled).
+
 ## Extension 0.17.0
 
 - **Harmony-style drawing controls**: new *Drawing* panel at the top of the 2D Anim tab with Create

@@ -56,6 +56,7 @@ class ANIM2D_PT_setup(_Panel, bpy.types.Panel):
         layout = self.layout
         layout.operator("anim2d.workspace", icon="WORKSPACE", text="Harmony Layout")
         layout.operator("anim2d.setup_scene", icon="GREASEPENCIL")
+        layout.operator("anim2d.harmony_fit", icon="CAMERA_DATA")
         row = layout.row(align=True)
         space = context.space_data
         flipped = (
