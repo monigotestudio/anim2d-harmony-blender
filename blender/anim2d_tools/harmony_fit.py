@@ -58,6 +58,10 @@ class ANIM2D_OT_harmony_fit(bpy.types.Operator):
                ("HEIGHT", "Height", "Harmony frame height = camera frame height")),
         default="WIDTH",
     )
+    scale_multiplier: bpy.props.FloatProperty(
+        name="Scale ×", description="Extra scale on top of the automatic fit (1 = the Harmony frame fills the camera frame). "
+        "Use it if the Harmony scene's camera was zoomed in or out", default=1.0, min=0.001, soft_max=10.0,
+    )
     follow_camera: bpy.props.BoolProperty(
         name="Follow camera", default=True,
         description="Parent the rig to the camera (drawings move with it). Off: fixed in the world, placed where the camera is at the current frame",
@@ -78,6 +82,7 @@ class ANIM2D_OT_harmony_fit(bpy.types.Operator):
         cw, ch = _frame_size_at(scene, cam, self.distance)
         scale = (cw / (FIELD_HEIGHT * aspect)) if self.fit == "WIDTH" else (ch / FIELD_HEIGHT)
 
+        scale *= self.scale_multiplier
         rig = bpy.data.objects.get(RIG_NAME)
         if rig is None:
             rig = bpy.data.objects.new(RIG_NAME, None)

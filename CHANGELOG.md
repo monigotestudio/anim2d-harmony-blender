@@ -1,5 +1,9 @@
 # Changelog
 
+## Extension 0.18.1
+
+- Fit Harmony Layers to Camera: new "Scale ×" option to correct the automatic fit by hand.
+
 ## Extension 0.18.0
 
 - **Fit Harmony Layers to Camera** (Scene panel): puts the Harmony Grease Pencil objects you appended into another scene in front of
