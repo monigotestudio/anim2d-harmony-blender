@@ -73,3 +73,18 @@ PC del estudio con solo Harmony 22 (sin escritura SVG). Archivos propios, sin to
 - `blender/anim22_build.py` (usa `harmony_scene_to_blend.py` + `harmony_xstage.py`), `install_windows_22.ps1` (instala en `2200-scripts`).
 - Probado en Harmony 22 Premium + Blender 5.3.1 con la escena Sq08_06: 6 capas, 144 dibujos, 0 SVG que faltan; el personaje aparece en la vista de camara.
 - Sin comprobar: posicion/escala respecto a la camara de Harmony, rellenos/degradados, capas bitmap (el fondo no aparece).
+
+## Idea aparcada: importador directo de .tvg en Blender (2026-12-23)
+
+Objetivo: leer los `.tvg` nativos de Harmony en Blender sin abrir Harmony. **Descartada por ahora** (decision del estudio): mucho trabajo y el flujo por scripting (Anim2D / Anim22) ya cubre la necesidad.
+
+Razones:
+- El `.tvg` es binario y propietario, sin documentacion publica. Solo hay decodificadores de la comunidad hechos adivinando el formato (p. ej. github.com/Alex313031/tvg-dev, github.com/cpsdqs/tvg); no revisados.
+- Lo aprendido con Harmony 22 es el modelo de datos de scripting (`Drawing.getData`: cajas, capas de arte con trazos y grosores, tabla de colores), no el formato en disco.
+- Riesgos: degradados, texturas, grosor variable y diferencias entre versiones de Harmony; licencias de esos proyectos sin comprobar (no copiar codigo sin atribucion/licencia compatible); conviene revisar que permite Toon Boom para interoperabilidad.
+
+Si se retoma: usar el exportador de la 22 para generar parejas (.tvg, SVG/datos de getData) como verdad de referencia y validar un decodificador.
+
+## Pendiente (2026-12-23)
+- Fit Harmony Layers to Camera: la posicion sale bien, la escala no. Falta saber si salen mas grandes/pequenos y respecto a que, y si la camara de Harmony de esa escena tenia zoom (idea: leer la camara del .xstage y calcular la escala).
+- Anim22: fondos (imagenes) y color de las lineas en Blender.
