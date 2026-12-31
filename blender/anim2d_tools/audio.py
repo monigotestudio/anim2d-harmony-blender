@@ -267,7 +267,7 @@ def draw_panel(layout, context):
         for s in sound_strips(scene):
             if sound_envelope(s.sound, fps) is None:
                 layout.label(text="Cannot decode: " + s.name, icon="ERROR")
-                why = _decode_errors.get(s.name, "")
+                why = _decode_errors.get(s.sound.name, "")
                 if why:
                     box = layout.box()
                     for chunk in [why[k:k + 46] for k in range(0, min(len(why), 400), 46)]:

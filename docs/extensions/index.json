@@ -7,7 +7,7 @@
       "id": "anim2d_tools",
       "name": "2D Animation Tools",
       "tagline": "Traditional 2D animation helpers for Grease Pencil",
-      "version": "0.19.2",
+      "version": "0.19.3",
       "type": "add-on",
       "maintainer": "Monigotes Estudio 2.0 <info@monigotestudio.com>",
       "license": [
@@ -18,9 +18,9 @@
         "Animation"
       ],
       "website": "https://github.com/monigotestudio/anim2d-harmony-blender",
-      "archive_url": "./anim2d_tools-0.19.2.zip",
-      "archive_size": 77223,
-      "archive_hash": "sha256:b066e4d066960cd862412972ab1b69bca9e629e33dcff5a15e804525be8c5028"
+      "archive_url": "./anim2d_tools-0.19.3.zip",
+      "archive_size": 77225,
+      "archive_hash": "sha256:fc557c58b229110cf4a60db1af9cb5c70fdd231be2b3680974c6ffc445622bed"
     }
   ]
 }
