@@ -92,7 +92,17 @@ def scene_envelope(scene, f0, f1, use_rms=False, strips=None):
     return out
 
 
+_state = {"error": "", "draws": 0}   # shown in the panel to find out why a waveform is missing
+
+
 def _draw_wave():
+    try:
+        _draw_wave_inner()
+    except Exception as e:   # never let the draw handler die silently
+        _state["error"] = "%s: %s" % (type(e).__name__, e)
+
+
+def _draw_wave_inner():
     import gpu
     from gpu_extras.batch import batch_for_shader
     context = bpy.context
@@ -110,6 +120,8 @@ def _draw_wave():
     if f1 - f0 > 20000:
         return
     env = scene_envelope(scene, f0, f1, strips=strips)
+    _state["draws"] += 1
+    _state["error"] = ""
     scale = context.preferences.system.ui_scale
     hgt = scene.anim2d_audio_wave_height * scale
     y0 = 24 * scale
@@ -201,6 +213,16 @@ def draw_panel(layout, context):
     r.prop(scene, "anim2d_audio_wave", text="Waveform", toggle=True, icon="RNDCURVE")
     if scene.anim2d_audio_wave:
         layout.prop(scene, "anim2d_audio_wave_height", text="Waveform height")
+        fps = scene.render.fps / scene.render.fps_base
+        for s in sound_strips(scene):
+            if sound_envelope(s.sound, fps) is None:
+                layout.label(text="Cannot decode: " + s.name, icon="ERROR")
+        if _state["error"]:
+            layout.label(text="Waveform error: " + _state["error"], icon="ERROR")
+        elif _wave_handle is None:
+            layout.label(text="Waveform drawing is not active", icon="ERROR")
+        else:
+            layout.label(text="Drawn %d times (open the Dope Sheet or Timeline)" % _state["draws"], icon="INFO")
 
 
 classes = (ANIM2D_OT_audio_import, ANIM2D_OT_audio_remove)

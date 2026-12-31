@@ -1,5 +1,9 @@
 # Changelog
 
+## Extension 0.19.1
+
+- Audio: the panel now says why a waveform is missing (cannot decode the file, drawing error, or how many times it was drawn).
+
 ## Extension 0.19.0
 
 - **Audio** (new panel in the 2D Anim tab): import a sound file, hear it while you drag the playhead (audio scrub, on by default)
