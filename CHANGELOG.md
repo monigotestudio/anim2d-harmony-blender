@@ -1,5 +1,9 @@
 # Changelog
 
+## Extension 0.19.2
+
+- Audio: waveform decoding tries several aud methods and, for plain WAV files, a standard-library reader, because Blender 5.2 reported "Cannot decode" where 5.3 worked. The panel shows the real error text if it still fails. Only the fallback was tested (outside Blender).
+
 ## Extension 0.19.1
 
 - Audio: the panel now says why a waveform is missing (cannot decode the file, drawing error, or how many times it was drawn).

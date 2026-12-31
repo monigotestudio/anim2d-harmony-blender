@@ -34,29 +34,79 @@ def sound_strips(scene):
     return [s for s in se.strips_all if s.type == "SOUND" and s.sound is not None]
 
 
-def sound_envelope(sound, fps):
-    """(peaks, rms) of the file for each frame, or None if it can't be decoded."""
+_decode_errors = {}   # sound name -> last reason, shown in the panel
+
+
+def _read_samples(sound, path):
+    """(mono float32 samples, sample rate). Tries several ways, because the aud API differs between Blender versions."""
     import numpy as np
     import aud
+    errors = []
+
+    def mono(data):
+        a = np.abs(np.asarray(data, dtype=np.float32))
+        return a.max(axis=1) if a.ndim > 1 else a
+
+    attempts = (
+        ("aud.Sound", lambda: aud.Sound(path)),
+        ("aud.Sound.file", lambda: aud.Sound.file(path)),
+        ("sound.factory", lambda: sound.factory),
+    )
+    for label, make in attempts:
+        try:
+            snd = make()
+            try:
+                rate = snd.specs[0]
+            except Exception:
+                rate = 48000
+            try:
+                data = snd.data()
+            except Exception:
+                data = snd.rechannel(1).data()    # some builds only decode mono
+            return mono(data), rate
+        except Exception as e:
+            errors.append("%s: %s" % (label, e))
+    # last resort: plain PCM WAV with the standard library
+    try:
+        import wave
+        with wave.open(path, "rb") as w:
+            rate, ch, width, n = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()
+            raw = w.readframes(n)
+        if width == 2:
+            a = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
+        elif width == 1:
+            a = (np.frombuffer(raw, dtype="u1").astype(np.float32) - 128.0) / 128.0
+        elif width == 3:
+            b = np.frombuffer(raw, dtype="u1").reshape(-1, 3).astype(np.int32)
+            v = b[:, 0] | (b[:, 1] << 8) | (b[:, 2] << 16)
+            a = np.where(v >= 1 << 23, v - (1 << 24), v).astype(np.float32) / 8388608.0
+        elif width == 4:
+            a = np.frombuffer(raw, dtype="<i4").astype(np.float32) / 2147483648.0
+        else:
+            raise ValueError("sample width %d" % width)
+        a = np.abs(a)
+        if ch > 1:
+            a = a[: len(a) // ch * ch].reshape(-1, ch).max(axis=1)
+        return a, rate
+    except Exception as e:
+        errors.append("wav: %s" % e)
+    raise RuntimeError(" | ".join(errors))
+
+
+def sound_envelope(sound, fps):
+    """(peaks, rms) of the file for each frame, or None if it can't be decoded (reason in _decode_errors)."""
+    import numpy as np
     path = bpy.path.abspath(sound.filepath, library=sound.library)
     key = (path, round(fps, 3), sound.name)
     if key in _env_cache:
         return _env_cache[key]
     try:
-        snd = aud.Sound(path)
-        data = snd.data()
-        rate = snd.specs[0]
-    except Exception:
-        try:
-            snd = sound.factory
-            data = snd.data()
-            rate = snd.specs[0]
-        except Exception:
-            _env_cache[key] = None
-            return None
-    a = np.abs(np.asarray(data, dtype=np.float32))
-    if a.ndim > 1:
-        a = a.max(axis=1)
+        a, rate = _read_samples(sound, path)
+    except Exception as e:
+        _decode_errors[sound.name] = str(e)
+        _env_cache[key] = None
+        return None
+    _decode_errors.pop(sound.name, None)
     spf = rate / fps
     n = int(np.ceil(len(a) / spf))
     idx = (np.arange(len(a)) / spf).astype(np.int64)
@@ -217,6 +267,11 @@ def draw_panel(layout, context):
         for s in sound_strips(scene):
             if sound_envelope(s.sound, fps) is None:
                 layout.label(text="Cannot decode: " + s.name, icon="ERROR")
+                why = _decode_errors.get(s.name, "")
+                if why:
+                    box = layout.box()
+                    for chunk in [why[k:k + 46] for k in range(0, min(len(why), 400), 46)]:
+                        box.label(text=chunk)
         if _state["error"]:
             layout.label(text="Waveform error: " + _state["error"], icon="ERROR")
         elif _wave_handle is None:
@@ -243,5 +298,6 @@ def unregister_props():
         bpy.types.SpaceDopeSheetEditor.draw_handler_remove(_wave_handle, "WINDOW")
         _wave_handle = None
     _env_cache.clear()
+    _decode_errors.clear()
     del bpy.types.Scene.anim2d_audio_wave_height
     del bpy.types.Scene.anim2d_audio_wave
