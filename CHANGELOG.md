@@ -1,5 +1,12 @@
 # Changelog
 
+## Extension 0.19.0
+
+- **Audio** (new panel in the 2D Anim tab): import a sound file, hear it while you drag the playhead (audio scrub, on by default)
+  and see its waveform in the Dope Sheet / Timeline. Per-sound mute, volume and remove; waveform on/off and height.
+  Adapted from the audio part of Pegbar v0.16.0 (GPL-3.0-or-later, attribution in NOTICE.md). Only the envelope maths was
+  tested outside Blender; the panel, the waveform drawing and the scrubbing still need a real Blender 5.x test.
+
 ## Extension 0.18.1
 
 - Fit Harmony Layers to Camera: new "Scale ×" option to correct the automatic fit by hand.

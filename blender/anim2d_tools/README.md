@@ -232,6 +232,13 @@ view and a diagnostic report. Its shortcuts can be changed in Preferences > Keym
 - If the overlay cannot be drawn, the panel shows the error and the tool turns
   itself off for the rest of the session instead of flooding the console.
 
+## Audio
+
+The **Audio** panel (2D Anim tab, collapsed by default) imports a sound file (wav, mp3, ogg, flac, m4a, aac, aif, opus).
+You **hear it while you drag the playhead** (button *Hear while dragging*) and its **waveform is drawn in the Dope Sheet and Timeline**
+(button *Waveform*, adjustable height). Each sound has mute, volume and remove. Import sets the scene to audio sync, so playback
+drops frames instead of slowing down. Adapted from the audio part of Pegbar (see NOTICE.md); not yet tested in a real Blender 5.x.
+
 ## Animation Disc
 
 In camera view, while the canvas is rotated, a round disc (degree ticks, peg bar at the bottom,

@@ -3,7 +3,7 @@
 
 import bpy
 
-from . import canvas_disc
+from . import audio, canvas_disc
 from . import gptools_bridge as bridge
 
 _addon_keymaps = []
@@ -535,6 +535,15 @@ class ANIM2D_PT_disc(_Panel, bpy.types.Panel):
         canvas_disc.draw_panel(self.layout, context)
 
 
+class ANIM2D_PT_audio(_Panel, bpy.types.Panel):
+    bl_label = "Audio"
+    bl_idname = "ANIM2D_PT_audio"
+    bl_options = {"DEFAULT_CLOSED"}
+
+    def draw(self, context):
+        audio.draw_panel(self.layout, context)
+
+
 class ANIM2D_PT_display(_Panel, bpy.types.Panel):
     bl_label = "Dope Sheet"
     bl_idname = "ANIM2D_PT_display"
@@ -559,6 +568,7 @@ classes = (
     ANIM2D_PT_onion,
     ANIM2D_PT_gptools,
     ANIM2D_PT_disc,
+    ANIM2D_PT_audio,
     ANIM2D_PT_display,
 )
 

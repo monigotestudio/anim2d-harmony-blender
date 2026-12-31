@@ -19,6 +19,12 @@ by Samuel Bernou and contributors (GPL-3.0-or-later). None of its code is includ
 (GPL-3.0-or-later; manifest maintainer "Shift and Trace"), included with a few integration changes
 described in the file header (panels in the "2D Anim" tab, K/B/I filter, registration from `__init__.py`).
 
+### Pegbar by Coffee Cat
+`blender/anim2d_tools/audio.py` is adapted from the audio part of Pegbar
+([danilars-maker/pegbar-blender](https://github.com/danilars-maker/pegbar-blender) v0.16.0, GPL-3.0-or-later):
+the waveform envelope, the Dope Sheet waveform drawing and the import/remove audio operators. Changes are listed
+in the file header (settings stored on the scene, no thumbnail offset, panel in the "2D Anim" tab).
+
 ### Blender SPA
 The Peg, Flipping, Quick Edit and layer-picking features follow ideas described in the public
 [Blender SPA user documentation](https://the-spa-studios.github.io/blender-spa-userdoc/).

@@ -14,6 +14,7 @@ GPL-3.0-or-later) included here with a few integration changes (see its header).
 import bpy
 
 from . import (
+    audio,
     canvas_disc,
     dopesheet,
     flipping,
@@ -44,6 +45,7 @@ _modules = (
     workspace,
     canvas_disc,
     dopesheet,
+    audio,
     harmony_fit,
     harmony_onion,
     ui,
@@ -58,6 +60,7 @@ def register():
     flipping.register_props()
     peg.register_props()
     canvas_disc.register_props()
+    audio.register_props()
     shift_and_trace.register_props()
     harmony_onion.register_props()
     ui.register_keymaps()
@@ -70,6 +73,7 @@ def unregister():
     ui.unregister_headers()
     ui.unregister_keymaps()
     harmony_onion.unregister_props()
+    audio.unregister_props()
     canvas_disc.unregister_props()
     peg.unregister_props()
     flipping.unregister_props()
