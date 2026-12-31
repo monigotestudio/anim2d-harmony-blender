@@ -49,6 +49,17 @@ License: **GPL-3.0-or-later** (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)
 - **Experimental, still incomplete: rebuild a `.blend` from the `.xstage`** — reads the real exposure sheet, peg and camera motion, stacking order and audio.
 - **Optional Blender extension "2D Animation Tools"**: Harmony-style onion skin, timing tools (insert/remove time, copy/blank drawing to next frame), Shift & Trace, flip canvas, light table, 2D scene setup.
 
+## Automatic updates (Blender extension repository)
+
+Add this repository once and Blender will check for new versions and offer **Update**:
+
+1. Blender > Edit > Preferences > Get Extensions > Repositories (the arrow at the top right) > **+** > *Add Remote Repository*.
+2. URL: `https://raw.githubusercontent.com/monigotestudio/anim2d-harmony-blender/main/docs/extensions/index.json`
+3. Name it e.g. "Monigotes 2D", leave *Check for Updates on Start* on, and enable *Allow Online Access* if Blender asks.
+4. Install **2D Animation Tools** from the list. Later updates appear in the *Extensions* tab with an Update button.
+
+(Maintainers: after bumping the version run `python3 tools/make_extension_repo.py` and push; it regenerates `docs/extensions/`.)
+
 ## Harmony 22 (specific version, Windows)
 
 Harmony 22 has no SVG Write node, so the main button cannot work there. For machines that only have Harmony 22 there is a **separate version, `Anim22`**, with its own files. It does not touch or replace the `Anim2D_*` scripts above.

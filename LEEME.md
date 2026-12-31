@@ -31,6 +31,17 @@ Licencia: **GPL-3.0-or-later** (ver [LICENSE](LICENSE) y [NOTICE.md](NOTICE.md))
 
 ---
 
+## Actualizaciones automáticas (repositorio de extensiones de Blender)
+
+Añade este repositorio una vez y Blender comprobará si hay versiones nuevas y te ofrecerá **Actualizar**:
+
+1. Blender > Editar > Preferencias > Obtener extensiones > Repositorios (la flecha de arriba a la derecha) > **+** > *Añadir repositorio remoto*.
+2. URL: `https://raw.githubusercontent.com/monigotestudio/anim2d-harmony-blender/main/docs/extensions/index.json`
+3. Ponle un nombre, por ejemplo «Monigotes 2D», deja activado *Comprobar actualizaciones al iniciar* y activa *Permitir acceso en línea* si Blender lo pide.
+4. Instala **2D Animation Tools** desde la lista. Las actualizaciones aparecerán después en la pestaña *Extensiones* con un botón Actualizar.
+
+(Mantenimiento: tras subir la versión ejecuta `python3 tools/make_extension_repo.py` y haz push; regenera `docs/extensions/`.)
+
 ## Versión específica para Harmony 22 (Windows)
 
 Harmony 22 no tiene el nodo de escritura SVG, así que el botón principal no funciona ahí. Para los equipos que solo tienen Harmony 22 hay una **versión aparte, `Anim22`**, con archivos propios. No toca ni sustituye los scripts `Anim2D_*` de arriba.
