@@ -63,7 +63,7 @@ class ANIM2D_PT_setup(_Panel, bpy.types.Panel):
             space is not None
             and space.type == "VIEW_3D"
             and space.region_3d is not None
-            and space.region_3d.use_view_flip_x
+            and getattr(space.region_3d, "use_view_flip_x", False)   # property only exists in Blender 5.3+
         )
         row.operator("anim2d.flip_canvas", icon="MOD_MIRROR", depress=flipped)
         row.prop(context.scene.tool_settings, "use_keyframe_insert_auto", text="Auto Key", toggle=True)

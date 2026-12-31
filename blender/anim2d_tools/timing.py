@@ -218,6 +218,8 @@ def flip_view(rv3d, scene):
     ``view3d.view_flip`` operator is tried first; if it is unavailable or
     leaves the flip state unchanged, the property is toggled directly.
     """
+    if not hasattr(rv3d, "use_view_flip_x"):
+        return False, False, "Flip Canvas needs Blender 5.3 or newer"
     switched = False
     if rv3d.view_perspective != "CAMERA":
         if scene.camera is None:

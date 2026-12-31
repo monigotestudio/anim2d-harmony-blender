@@ -1,5 +1,9 @@
 # Changelog
 
+## Extension 0.19.4
+
+- Fixed an error that broke the Scene panel in Blender 5.2: `RegionView3D.use_view_flip_x` only exists from 5.3. Flip Canvas now says it needs 5.3 instead of failing. Other 5.3-only calls may still exist (the extension was developed on 5.3).
+
 ## Extension 0.19.3
 
 - Audio: fixed the panel not showing the decode error text (it looked it up by strip name instead of sound name).
